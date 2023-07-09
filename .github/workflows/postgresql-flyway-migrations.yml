@@ -57,16 +57,14 @@ jobs:
           secret-ids: |
             DB_HOST, ShelfLifeSaverRdsInstanceName
             DB_PORT, ShelfLifeSaverRdsInstancePort
-            DB_USER, DatabaseCredentialsSecret:username
-            DB_PASSWORD, DatabaseCredentialsSecret:password
-            DB_NAME, DatabaseCredentialsSecret:dbName
+            DatabaseCredentialsSecret
           parse-json-secrets: true
 
       - uses: joshuaavalon/flyway-action@v3.0.0
         with:
-          url: jdbc:postgresql://${{ env.DB_HOST}}:${{ env.DB_PORT }}/${{ env.DB_NAME }}
-          user: ${{ env.DB_USER }}
-          password: ${{ env.DB_PASSWORD }}
+          url: jdbc:postgresql://${{ env.DB_HOST}}:${{ env.DB_PORT }}/${{ env.DATABASE_CREDENTIALS_SECRET_DB_NAME }}
+          user: ${{ env.DATABASE_CREDENTIALS_SECRET_USERNAME }}
+          password: ${{ env.DATABASE_CREDENTIALS_SECRET_PASSWORD }}
           locations: filesystem:./db/scripts/
 
       - run: echo 'Deployed SQL scripts!'
