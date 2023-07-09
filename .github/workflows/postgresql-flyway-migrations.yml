@@ -62,9 +62,9 @@ jobs:
 
       - uses: joshuaavalon/flyway-action@v3.0.0
         with:
-          url: jdbc:postgresql://${{ env.DB_HOST}}:${{ env.DB_PORT }}/${{ env.DATABASE_CREDENTIALS_SECRET_DB_NAME }}
-          user: ${{ env.DATABASE_CREDENTIALS_SECRET_USERNAME }}
-          password: ${{ env.DATABASE_CREDENTIALS_SECRET_PASSWORD }}
+          url: jdbc:postgresql://${{ env.DB_HOST}}:${{ env.DB_PORT }}/${{ env.DATABASECREDENTIALSSECRET_DBNAME }}
+          user: ${{ env.DATABASECREDENTIALSSECRET_USERNAME }}
+          password: ${{ env.DATABASECREDENTIALSSECRET_PASSWORD }}
           locations: filesystem:./db/scripts/
 
       - run: echo 'Deployed SQL scripts!'
