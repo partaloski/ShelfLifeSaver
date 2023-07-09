@@ -1,0 +1,16 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ShelfLifeSaver User Management Parameter Template
+
+Parameters:
+  UserManagementApiRef:
+    Type: String
+    Default: ''
+
+Resources:
+  UserManagementApiEndpoint:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Name: UserManagementApiEndpoint
+      Value: !Ref UserManagementApiRef
+      Description: User Management API endpoint

@@ -1,0 +1,12 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ShelfLifeSaver Base Parameters Template
+Resources:
+  TagPrefix:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Name: TagPrefix
+      Value: sls-dev
+      Description: Enter Prefix that should be used for Tags.
+    Metadata:
+      SamResourceId: TagPrefix

@@ -1,0 +1,21 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Shelf Life Saver Parent Init Stack
+
+Resources:
+  ParameterNestedStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./packaged/packaged-parameters-template.yaml
+      
+  SecretParameterNestedStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./packaged/packaged-secret-parameters-template.yaml
+
+  DatabaseParameterNestedStack:
+    Type: AWS::CloudFormation::Stack
+    DependsOn: 
+      - ParameterNestedStack
+      - SecretParameterNestedStack
+    Properties:
+      TemplateURL: ./packaged/packaged-rds-template.yaml

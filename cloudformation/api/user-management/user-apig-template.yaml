@@ -1,0 +1,329 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ShelfLifeSaver User Management APIGW Template
+
+Parameters:
+  DatabaseHost:
+    Type: String
+    Default: '{{resolve:secretsmanager:ShelfLifeSaverRdsInstanceName:SecretString}}'
+  DatabaseName:
+    Type: String
+    Default: '{{resolve:secretsmanager:ShelfLifeSaverRdsInstanceDbName:SecretString}}'
+
+
+Resources:
+  ApiAuthorizerFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: io.quarkus.funqy.lambda.FunqyStreamHandler::handleRequest
+      Runtime: provided.al2
+      CodeUri: ../../../backend/auth/target/function.zip
+      Description: API Authorizer Function
+      MemorySize: 1024
+      Runtime: provided.al2
+      Timeout: 30
+      AutoPublishAlias: ApiAuthorizationFunction
+      Environment:
+        Variables:
+          QUARKUS_DATASOURCE_JDBC_URL: !Sub jdbc:postgresql://${DatabaseHost}:5432/${DatabaseName}
+      Policies:
+        - AWSLambdaExecute
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:GetObjectACL
+              Resource: arn:aws:s3:::*
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - rds:*
+                - ssm:*
+                - secretsmanager:*
+              Resource: '*'
+
+  UserManagementFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Handler: io.quarkus.funqy.lambda.FunqyStreamHandler::handleRequest
+      Runtime: provided.al2
+      CodeUri: ../../../backend/auth/target/function.zip
+      Description: User Management Function
+      MemorySize: 1024
+      Timeout: 30
+      AutoPublishAlias: UserManagementFunction
+      Environment:
+        Variables:
+          QUARKUS_DATASOURCE_JDBC_URL: !Sub jdbc:postgresql://${DatabaseHost}:5432/${DatabaseName}
+      Policies:
+        - AWSLambdaExecute
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:GetObjectACL
+              Resource: arn:aws:s3:::*
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - rds:*
+                - ssm:*
+                - secretsmanager:*
+              Resource: '*'
+      Events:
+        UserManagementDataGet:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UserManagementApiGateway
+            Path: /users/data
+            Method: get
+        UserManagementRegisterPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UserManagementApiGateway
+            Path: /users/register
+            Method: post
+        UserManagementLoginPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UserManagementApiGateway
+            Path: /users/auth/login
+            Method: post
+        UserManagementRefreshTokenPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref UserManagementApiGateway
+            Path: /users/auth/refresh-token
+            Method: post
+
+  UserManagementDataLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - UserManagementDataGet
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref UserManagementDataGet
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${UserManagementApiGateway}/*/GET/users/data
+
+  UserManagementRegisterLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - UserManagementRegisterPost
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref UserManagementRegisterPost
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${UserManagementApiGateway}/*/POST/users/register
+
+  UserManagementLoginLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - UserManagementLoginPost
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref UserManagementLoginPost
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${UserManagementApiGateway}/*/POST/users/auth/login
+
+  UserManagementRefreshTokenLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - UserManagementRefreshTokenPost
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref UserManagementRefreshTokenPost
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${UserManagementApiGateway}/*/POST/users/auth/refresh-token
+
+  UserManagementApiGateway:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: dev
+      EndpointConfiguration: PRIVATE
+      DefinitionBody:
+        swagger: "2.0"
+        info:
+          title: "User Management API Gateway"
+        x-amazon-apigateway-binary-media-types:
+          - "multipart/form-data"
+        securityDefinitions:
+          usermgmt-api-authorizer:
+            type: apiKey
+            name: Authorization
+            in: header
+            x-amazon-apigateway-authtype: oauth2
+            x-amazon-apigateway-authorizer:
+              type: token
+              authorizerUri: !Ref ApiAuthorizerFunction
+              authorizerResultTtlInSeconds: 0
+        x-amazon-apigateway-policy:
+          Version: "2012-10-17"
+          Statement:
+            - Effect: "Deny"
+              Principal: "*"
+              Action: "execute-api:Invoke"
+              Resource: "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:*/*/*/*"
+              Condition:
+                StringNotEquals:
+                  aws:sourceVpc: '{{resolve:ssm:VPCId:1}}'
+            - Effect: "Allow"
+              Principal: "*"
+              Action: "execute-api:Invoke"
+              Resource: "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:*/*/*/*"
+        paths:
+          "/users/data":
+            get:
+              description: Get User Data
+              produces:
+                - "application/json"
+              security:
+                - usermgmt-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UserManagementFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "GET"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            options:
+              description: API Options for User Management
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'POST,PUT,GET,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          "/users/auth/login":
+            post:
+              description: Login with User Credentials
+              produces:
+                - "application/json"
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UserManagementFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            options:
+              description: API Options for User Management
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'POST,PUT,GET,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          "/users/auth/refresh-token":
+            post:
+              description: Refresh JWT Tokens for User
+              produces:
+                - "application/json"
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UserManagementFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            options:
+              description: API Options for User Management
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'POST,PUT,GET,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          "/users/register":
+            post:
+              description: Register a new user
+              produces:
+                - "application/json"
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UserManagementFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            options:
+              description: API Options for User Management
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'POST,PUT,GET,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          
+Outputs:
+  UserManagementApiArn:
+    Description: User Management API endpoint Arn
+    Value: !Sub 'arn:aws:apigateway:${AWS::Region}::/restapis/${UserManagementApiGateway}/stages/${UserManagementApiGateway.Stage}'
+    Export:
+      Name: !Sub "${AWS::StackName}-UserManagementApiArn"
+  UserManagementApiUrl:
+    Description: User Management API endpoint
+    Value: !Sub 'https://${UserManagementApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${UserManagementApiGateway.Stage}'

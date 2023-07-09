@@ -1,0 +1,84 @@
+package com.partaloski.domain;
+
+import com.partaloski.model.user.UserRegistrationModel;
+
+import io.quarkus.elytron.security.common.BcryptUtil;
+import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+
+import jakarta.persistence.*;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.Optional;
+import java.util.UUID;
+
+@Data
+@Entity
+@Table(name = "users")
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class User extends PanacheEntityBase {
+    @Id UUID id;
+    String username;
+    String email;
+    String firstName;
+    String lastName;
+    String password;
+    Boolean isDisabled;
+
+    @ManyToOne
+    @JoinColumn(name = "family_id")
+    Family family;
+
+    public static Optional<User> findUserById(UUID id) {
+        Optional<User> user = User.find("id", id).singleResultOptional();
+
+        if (user.isPresent() && Boolean.TRUE.equals(user.get().isDisabled)) {
+            return Optional.empty();
+        }
+
+        return user;
+    }
+
+    public static Optional<User> findUserByEmailOrUsername(String user) {
+        var userWithEmail = findUserByEmail(user);
+
+        if (userWithEmail.isPresent()) {
+            return userWithEmail;
+        }
+
+        return findUserByUsername(user);
+    }
+
+    public static Optional<User> findUserByEmail(String email) {
+        return User.find("email", email).singleResultOptional();
+    }
+
+    public static Optional<User> findUserByUsername(String username) {
+        return User.find("username", username).singleResultOptional();
+    }
+
+    public static User saveUser(UserRegistrationModel userRegistrationModel) {
+        String rawPassword = userRegistrationModel.getPassword();
+        String encryptedPassword = BcryptUtil.bcryptHash(rawPassword);
+
+        User user =
+                User.builder()
+                        .id(UUID.randomUUID())
+                        .firstName(userRegistrationModel.getFirstName())
+                        .lastName(userRegistrationModel.getFirstName())
+                        .username(userRegistrationModel.getUsername())
+                        .email(userRegistrationModel.getEmail())
+                        .password(encryptedPassword)
+                        .isDisabled(false)
+                        .build();
+
+        user.persist();
+
+        return user;
+    }
+}

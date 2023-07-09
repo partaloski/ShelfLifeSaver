@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ShelfLifeSaver database template
+
+Resources:
+  DatabaseCredentialsSecret:
+    Type: "AWS::SecretsManager::Secret"
+    Properties:
+      Description: "A SM secret for the RDS DB instance"
+      Name: DatabaseCredentialsSecret
+      GenerateSecretString:
+        SecretStringTemplate: '{"username": "slsadmin","dbName": "slsdb"}'
+        GenerateStringKey: "password"
+        PasswordLength: 20
+        ExcludeCharacters: '"@/\;|!+%~^.<>(-#_'
+
+  ShelfLifeSaverRdsInstance:
+    Type: AWS::RDS::DBInstance
+    DependsOn: DatabaseCredentialsSecret
+    Properties:
+      AllocatedStorage: 20
+      DBInstanceClass: db.t3.micro
+      Engine: postgres
+      DBName: !Join [ '', [ '{{resolve:secretsmanager:', !Ref DatabaseCredentialsSecret, ':SecretString:dbName}}' ] ]
+      MasterUsername: !Join [ '', [ '{{resolve:secretsmanager:', !Ref DatabaseCredentialsSecret, ':SecretString:username}}' ] ]
+      MasterUserPassword: !Join [ '', [ '{{resolve:secretsmanager:', !Ref DatabaseCredentialsSecret, ':SecretString:password}}' ] ]
+      BackupRetentionPeriod: 7
+      DBInstanceIdentifier: !Join [ '', [ '{{resolve:secretsmanager:', !Ref DatabaseCredentialsSecret, ':SecretString:dbName}}' ] ]
+      PubliclyAccessible: true
+
+  ShelfLifeSaverRdsInstanceAddressSecret:
+    Type: "AWS::SecretsManager::Secret"
+    DependsOn: ShelfLifeSaverRdsInstance
+    Properties:
+      Name: ShelfLifeSaverRdsInstanceName
+      Description: The URL at which the RDS instance of slsdb is hosted at
+      SecretString: !GetAtt ShelfLifeSaverRdsInstance.Endpoint.Address
+
+  ShelfLifeSaverRdsInstancePortSecret:
+    Type: "AWS::SecretsManager::Secret"
+    DependsOn: ShelfLifeSaverRdsInstance
+    Properties:
+      Name: ShelfLifeSaverRdsInstancePort
+      Description: The port at which the RDS instance of slsdb is hosted at
+      SecretString: !GetAtt ShelfLifeSaverRdsInstance.Endpoint.Port

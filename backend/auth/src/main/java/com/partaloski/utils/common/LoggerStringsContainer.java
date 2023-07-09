@@ -1,0 +1,23 @@
+package com.partaloski.utils.common;
+
+import static com.partaloski.utils.common.ExceptionStringsContainer.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
+
+public class LoggerStringsContainer {
+    private LoggerStringsContainer() {
+        throw new IllegalStateException(ILLEGAL_UTILITY_CLASS_INITIALIZATION);
+    }
+
+    // JwtService
+    public static final String JWT_SERVICE_TOKEN_VALIDATION_STARTED =
+            "Inside validateToken (access token) method.";
+    public static final String JWT_SERVICE_TOKEN_VALIDATION_FINISHED =
+            "Token validated SUCCESSFULLY.";
+    public static final String JWT_SERVICE_TOKEN_VALIDATION_FAILED =
+            "Token [{}] FAILED to be validated.";
+    public static final String JWT_SERVICE_REFRESH_TOKEN_VALIDATION_STARTED =
+            "Inside validateToken (refresh token) method.";
+    public static final String JWT_SERVICE_REFRESH_TOKEN_VALIDATION_FINISHED =
+            "Refresh token validated SUCCESSFULLY.";
+    public static final String JWT_SERVICE_REFRESH_TOKEN_VALIDATION_FAILED =
+            "Refresh token [{}] FAILED to be validated.";
+}

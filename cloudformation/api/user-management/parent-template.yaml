@@ -1,0 +1,17 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ShelfLifeSaver User Management Parent Template
+
+Resources:
+  UserManagementApiNestedStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ../../packaged/packaged-user-apig-template.yaml
+
+  UserManagementApiParameterNestedStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ../../packaged/packaged-user-params-template.yaml
+      Parameters:
+        UserManagementApiRef: !GetAtt UserManagementApiNestedStack.Outputs.UserManagementApiUrl
+    DependsOn:
+      - UserManagementApiNestedStack
