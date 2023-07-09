@@ -43,14 +43,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
-      - run: echo '<${{ secrets.AWS_ROLE_TO_ASSUME }}>'
+
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v1.7.0
+        uses: aws-actions/configure-aws-credentials@v1
         with:
           aws-region: eu-central-1
-          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
-          role-duration-seconds: 1200
-          role-session-name: GitHub_to_AWS_via_FederatedOIDC
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
       - uses: aws-actions/aws-secretsmanager-get-secrets@v1
         name: Get Secrets by Name and by ARN
         with:
@@ -61,10 +61,12 @@ jobs:
             DB_PASSWORD: DatabaseCredentialsSecret:password
             DB_NAME: DatabaseCredentialsSecret:dbName
           parse-json-secrets: true
+
       - uses: joshuaavalon/flyway-action@v3.0.0
         with:
           url: jdbc:postgresql://${{ env.DB_HOST}}:${{ env.DB_PORT }}/${{ env.DB_NAME }}
           user: ${{ env.DB_USER }}
           password: ${{ env.DB_PASSWORD }}
           locations: filesystem:./db/scripts/
-      - run: echo 'deploying to prod'
+
+      - run: echo 'Deployed SQL scripts!'
