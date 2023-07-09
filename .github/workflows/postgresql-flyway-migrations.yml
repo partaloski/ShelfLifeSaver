@@ -40,11 +40,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
+      - run: echo '<${{ secrets.AWS_ROLE_TO_ASSUME }}>'
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v1.7.0
         with:
           aws-region: eu-central-1
-          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          role-to-assume: <${{ secrets.AWS_ROLE_TO_ASSUME }}>
           role-duration-seconds: 1200
           role-session-name: GitHub_to_AWS_via_FederatedOIDC
       - uses: aws-actions/aws-secretsmanager-get-secrets@v1
