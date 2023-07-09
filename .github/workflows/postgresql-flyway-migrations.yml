@@ -55,11 +55,11 @@ jobs:
         name: Get Secrets by Name and by ARN
         with:
           secret-ids: |
-            DB_HOST: ShelfLifeSaverRdsInstanceName
-            DB_PORT: ShelfLifeSaverRdsInstancePort
-            DB_USER: DatabaseCredentialsSecret:username
-            DB_PASSWORD: DatabaseCredentialsSecret:password
-            DB_NAME: DatabaseCredentialsSecret:dbName
+            DB_HOST, ShelfLifeSaverRdsInstanceName
+            DB_PORT, ShelfLifeSaverRdsInstancePort
+            DB_USER, DatabaseCredentialsSecret:username
+            DB_PASSWORD, DatabaseCredentialsSecret:password
+            DB_NAME, DatabaseCredentialsSecret:dbName
           parse-json-secrets: true
 
       - uses: joshuaavalon/flyway-action@v3.0.0
