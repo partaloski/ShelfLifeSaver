@@ -25,6 +25,9 @@ jobs:
         with:
           use-installer: true
 
+      - name: Prepare Staging Directory
+        run: mkdir -p cloudformation/init/packaged
+
       - name: Package Init - Parameters Template
         run: sam package --template-file ./cloudformation/init/parameters-template.yaml --output-template-file ./cloudformation/init/packaged/packaged-parameters-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
 
