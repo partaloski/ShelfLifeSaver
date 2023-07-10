@@ -2,8 +2,6 @@ name: init-cloudformation-migration
 on:
   push:
     branches: [ master ]
-    paths:
-      - /cloudformation/init/*
 jobs:
   deploy-to-prod:
     permissions:
