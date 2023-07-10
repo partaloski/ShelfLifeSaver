@@ -7,7 +7,7 @@ on:
       - '.github/workflows/postgresql-flyway-migrations.yml'
       - 'db/**'
 jobs:
-  deploy-to-prod:
+  run-migration-scripts-psql:
     permissions:
       id-token: write
       contents: read

@@ -7,7 +7,7 @@ on:
       - '.github/workflows/init-cloudformation-migration.yml'
       - 'cloudformation/init/**'
 jobs:
-  deploy-to-prod:
+  update-init-stack-cloudformation:
     permissions:
       id-token: write
       contents: read
