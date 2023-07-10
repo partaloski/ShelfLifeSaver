@@ -4,6 +4,7 @@ on:
     branches: 
       - master
     paths:
+      - '.github/actions/db/postgresql-flyway-migrations.yml'
       - 'db/**'
 jobs:
   deploy-to-prod:
