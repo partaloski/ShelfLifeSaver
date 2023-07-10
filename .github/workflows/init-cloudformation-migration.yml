@@ -1,7 +1,10 @@
 name: init-cloudformation-migration
 on:
   push:
-    branches: [ master ]
+    branches: 
+      - master
+    paths: 
+      - 'cloudformation/init/**'
 jobs:
   deploy-to-prod:
     permissions:
@@ -37,16 +40,6 @@ jobs:
 
       - name: Package Init - Parent Template
         run: sam package --template-file ./cloudformation/init/parent-template.yaml --output-template-file ./cloudformation/init/packaged/packaged-parent-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
-
-      - name: List files after package
-        run: |
-            ls &&
-            cd cloudformation &&
-            ls &&
-            cd init &&
-            ls &&
-            cd packaged &&
-            ls
 
       - name: Create/Update sls-init CF stack to AWS
         uses: aws-actions/aws-cloudformation-github-deploy@v1
