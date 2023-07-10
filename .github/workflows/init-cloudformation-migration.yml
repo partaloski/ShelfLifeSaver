@@ -1,0 +1,44 @@
+name: init-cloudformation-migration
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - cloudformation/init/*
+jobs:
+  deploy-to-prod:
+    permissions:
+      id-token: write
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v2
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-region: eu-central-1
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+
+      - name: Package Init - Parameters Template
+        run: sam package --template-file ./cloudformation/init/parameters-template.yaml --output-template-file ./cloudformation/init/packaged/packaged-parameters-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
+
+      - name: Package Init - Secret Parameters Template
+        run: sam package --template-file ./cloudformation/init/secret-parameters-template.yaml --output-template-file ./cloudformation/init/packaged/packaged-secret-parameters-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
+
+      - name: Package Init - Database Template
+        run: sam package --template-file ./cloudformation/init/rds-template.yaml --output-template-file ./cloudformation/init/packaged/packaged-rds-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
+
+      - name: Package Init - Parent Template
+        run: sam package --template-file ./cloudformation/init/parent-template.yaml --output-template-file ./cloudformation/init/packaged/packaged-parent-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
+
+      - name: Create/Update sls-init CF stack to AWS
+        uses: aws-actions/aws-cloudformation-github-deploy@v1
+        with:
+          name: sls-init
+          template: /cloudformation/init/packaged/packaged-parent-template.yaml
