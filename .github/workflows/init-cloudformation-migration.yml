@@ -3,7 +3,7 @@ on:
   push:
     branches: [ master ]
     paths:
-      - cloudformation/init/*
+      - /cloudformation/init/*
 jobs:
   deploy-to-prod:
     permissions:
