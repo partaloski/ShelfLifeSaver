@@ -41,3 +41,8 @@ nb-configuration.xml
 
 # Plugin directory
 /.quarkus/cli/plugins/
+
+
+# CloudFormation Packaged
+/cloudformation/*/*/packaged/*
+/cloudformation/*/packaged/*

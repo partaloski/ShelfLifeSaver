@@ -33,7 +33,7 @@ public class AwsCredentialsConfigurator {
                 : System.getenv(AWS_DEFAULT_REGION);
 
         if (isNull(region)) {
-            return Region.US_WEST_2;
+            return Region.EU_CENTRAL_1;
         }
 
         return Region.of(region);

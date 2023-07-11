@@ -6,7 +6,6 @@ import jakarta.enterprise.inject.Produces;
 
 @ApplicationScoped
 public class CommonInstanceConfigurator {
-
     @Produces
     public ObjectMapper getObjectMapper(){
         return new ObjectMapper();

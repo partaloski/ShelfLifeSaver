@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: 'AWS::Serverless-2016-10-31'
+Description: ShelfLifeSaver Authorization Service
+
+Globals:
+  Function:
+    Timeout: 15
+    MemorySize: 1024
+    Runtime: provided.al2
+    CodeUri: ../../../backend/auth/target/auth/function.zip
+  Api:
+    OpenApiVersion: 3.0.1
+
+Resources:
+  ApiAuthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.quarkus.funqy.lambda.FunqyStreamHandler::handleRequest
+      Runtime: provided.al2
+      Timeout: 30
+      MemorySize: 1024
+      AutoPublishAlias: AuthFunctionAlias
+      Policies:
+        - AWSLambdaExecute
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:GetObjectACL
+              Resource: arn:aws:s3:::*
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - rds:*
+                - ssm:*
+                - secretsmanager:*
+              Resource: '*'
+
+Outputs:
+  ApiAuthorizationFunctionArn:
+      Description: API Authorization ARN value
+      Value: !Sub "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ApiAuthFunction.Alias}/invocations"

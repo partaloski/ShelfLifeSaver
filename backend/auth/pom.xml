@@ -46,6 +46,11 @@
       <artifactId>quarkus-agroal</artifactId>
     </dependency>
     <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>ssm</artifactId>
+      <version>2.20.101</version>
+    </dependency>
+    <dependency>
       <groupId>io.quarkiverse.amazonservices</groupId>
       <artifactId>quarkus-amazon-secretsmanager</artifactId>
       <version>2.3.3</version>
@@ -71,6 +76,10 @@
     <dependency>
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-elytron-security-common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-apache-httpclient</artifactId>
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>

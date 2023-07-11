@@ -5,6 +5,7 @@ import com.partaloski.model.user.UserRegistrationModel;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.persistence.*;
 
 import lombok.AllArgsConstructor;
@@ -21,6 +22,7 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@RegisterForReflection(targets = {UUID[].class})
 public class User extends PanacheEntityBase {
     @Id UUID id;
     String username;

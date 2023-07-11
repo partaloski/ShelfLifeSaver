@@ -1,0 +1,17 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ShelfLifeSaver Auth Parent Template
+
+Resources:
+  AuthApiNestedStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./packaged/packaged-auth-apig-template.yaml
+
+  AuthParameterNestedStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./packaged/packaged-auth-params-template.yaml
+      Parameters:
+        ApiAuthorizationFunctionArnRef: !GetAtt AuthApiNestedStack.Outputs.ApiAuthorizationFunctionArn
+    DependsOn:
+      - AuthApiNestedStack
