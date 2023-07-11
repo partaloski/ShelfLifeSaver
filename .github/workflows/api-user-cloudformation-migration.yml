@@ -54,7 +54,7 @@ jobs:
         run: sam package --template-file ./cloudformation/api/user-management/user-params-template.yaml --output-template-file ./cloudformation/api/user-management/packaged/packaged-user-params-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
 
       - name: Package User Management - Parent Template
-        run: sam package --template-file ./cloudformation/api/user-management/user-parent-template.yaml --output-template-file ./cloudformation/api/user-management/packaged/packaged-user-parent-template.yaml --force-upload
+        run: sam package --template-file ./cloudformation/api/user-management/user-parent-template.yaml --output-template-file ./cloudformation/api/user-management/packaged/packaged-user-parent-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
 
       - name: Create/Update sls-user-management CF stack to AWS
         uses: aws-actions/aws-cloudformation-github-deploy@v1
