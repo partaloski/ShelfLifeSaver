@@ -19,6 +19,7 @@ jobs:
       - name: Build Backend - User Management Function
         run: |
           cd ./backend/auth &&
+          chmod +x mvnw &&
           ./mvnw package "-Pnative" "-Dquarkus.native.container-build=true" "-Dquarkus.profile=user" &&
           cd ./target &&
           mkdir user &&
