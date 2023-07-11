@@ -18,15 +18,12 @@ jobs:
 
       - name: Build Backend - User Management Function
         run: |
-        cd backend &&
-        cd auth &&
+        cd ./backend/auth &&
         ./mvnw package "-Pnative" "-Dquarkus.native.container-build=true" "-Dquarkus.profile=user" &&
-        cd target &&
+        cd ./target &&
         mkdir user &&
-        cp function.zip user/function.zip &&
-        cd .. &&
-        cd .. &&
-        cd ..
+        cp ./function.zip ./user/function.zip &&
+        cd ../../../
 
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v1
