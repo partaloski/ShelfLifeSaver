@@ -45,7 +45,7 @@ jobs:
           use-installer: true
 
       - name: Prepare Staging Directory
-        run: mkdir -p cloudformation/init/packaged
+        run: mkdir -p cloudformation/api/auth/packaged
 
       - name: Package Auth Management - API Gateway Template
         run: sam package --template-file ./cloudformation/api/auth/auth-apig-template.yaml --output-template-file ./cloudformation/api/auth/packaged/packaged-auth-apig-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
