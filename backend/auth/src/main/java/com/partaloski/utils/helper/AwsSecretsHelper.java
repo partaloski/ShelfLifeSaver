@@ -1,8 +1,10 @@
 package com.partaloski.utils.helper;
 
 import software.amazon.awssdk.services.secretsmanager.model.GetSecretValueRequest;
+import software.amazon.awssdk.services.ssm.model.GetParameterRequest;
 
 import static com.partaloski.utils.common.ExceptionStringsContainer.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
+import static java.lang.Boolean.TRUE;
 
 public class AwsSecretsHelper {
     private AwsSecretsHelper() {
@@ -12,6 +14,14 @@ public class AwsSecretsHelper {
         return GetSecretValueRequest
                 .builder()
                 .secretId(name)
+                .build();
+    }
+
+    public static GetParameterRequest generateGetParameterRequest(String name) {
+        return GetParameterRequest
+                .builder()
+                .name(name)
+                .withDecryption(TRUE)
                 .build();
     }
 }
