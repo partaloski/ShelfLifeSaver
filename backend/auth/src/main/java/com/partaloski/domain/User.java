@@ -12,6 +12,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -35,6 +37,9 @@ public class User extends PanacheEntityBase {
     @ManyToOne
     @JoinColumn(name = "family_id")
     Family family;
+
+
+    private static final Logger logger = LoggerFactory.getLogger(User.class);
 
     public static Optional<User> findUserById(UUID id) {
         Optional<User> user = User.find("id", id).singleResultOptional();
@@ -65,8 +70,12 @@ public class User extends PanacheEntityBase {
     }
 
     public static User saveUser(UserRegistrationModel userRegistrationModel) {
+        logger.info("SAVING USER");
         String rawPassword = userRegistrationModel.getPassword();
         String encryptedPassword = BcryptUtil.bcryptHash(rawPassword);
+
+        logger.info("ENCRYPTED PASSWORD");
+        logger.info("Creating user object");
 
         User user =
                 User.builder()
@@ -76,10 +85,14 @@ public class User extends PanacheEntityBase {
                         .username(userRegistrationModel.getUsername())
                         .email(userRegistrationModel.getEmail())
                         .password(encryptedPassword)
+                        .family(null)
                         .isDisabled(false)
                         .build();
+        logger.info("CREATED USER OBJECT");
 
+        logger.info("PERSISTING USER OBJECT");
         user.persist();
+        logger.info("PERSISTED USER OBJECT");
 
         return user;
     }

@@ -13,4 +13,15 @@ public class UserRegistrationModel {
     private String email;
     private String username;
     private String password;
+
+    @Override
+    public String toString() {
+        return "UserRegistrationModel{" +
+                "firstName='" + firstName + '\'' +
+                ", lastName='" + lastName + '\'' +
+                ", email='" + email + '\'' +
+                ", username='" + username + '\'' +
+                ", password='" + password + '\'' +
+                '}';
+    }
 }

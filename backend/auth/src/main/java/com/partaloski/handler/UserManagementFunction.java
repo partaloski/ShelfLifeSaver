@@ -78,6 +78,10 @@ public class UserManagementFunction {
                                     objectMapper.readValue(
                                             body.asText(), UserRegistrationModel.class);
 
+                            logger.info("INSIDE OF REGISTER/POST!");
+                            logger.info(userRegistrationModel.toString());
+                            logger.info("-------------------------------");
+
                             return userService.register(userRegistrationModel);
                         default:
                             throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);

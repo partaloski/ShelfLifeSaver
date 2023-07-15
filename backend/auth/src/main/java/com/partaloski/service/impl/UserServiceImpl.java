@@ -21,6 +21,8 @@ import com.partaloski.utils.validator.UserValidator;
 import io.quarkus.elytron.security.common.BcryptUtil;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.UUID;
 
@@ -32,11 +34,13 @@ public class UserServiceImpl implements UserService {
     @Inject
     ObjectMapper objectMapper;
 
+    private final static Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
+
     @Override
     public UUID register(UserRegistrationModel userRegistrationModel)
             throws AlreadyExistsException, NotValidException {
         UserValidator.validateUserRegistration(userRegistrationModel);
-
+        logger.info("VALIDATED USER!!!!");
         return User.saveUser(userRegistrationModel).getId();
     }
 
