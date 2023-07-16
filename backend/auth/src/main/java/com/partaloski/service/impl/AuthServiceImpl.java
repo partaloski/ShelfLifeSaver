@@ -1,8 +1,5 @@
 package com.partaloski.service.impl;
 
-import static com.partaloski.utils.common.Constants.*;
-import static com.partaloski.utils.common.ExceptionStringsContainer.NOT_FOUND_USER_WITH_ID;
-
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,21 +15,24 @@ import com.partaloski.model.user.UserDetailsModel;
 import com.partaloski.service.AuthService;
 import com.partaloski.service.JwtService;
 import com.partaloski.utils.mapper.UserMapper;
-
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.List;
 
+import static com.partaloski.utils.common.Constants.*;
+import static com.partaloski.utils.common.ExceptionStringsContainer.NOT_FOUND_USER_WITH_ID;
+
 @ApplicationScoped
 public class AuthServiceImpl implements AuthService {
-    @Inject JwtService jwtService;
+    @Inject
+    JwtService jwtService;
 
-    @Inject ObjectMapper objectMapper;
+    @Inject
+    ObjectMapper objectMapper;
 
     private static final Logger logger = LoggerFactory.getLogger(AuthServiceImpl.class);
 
@@ -41,9 +41,10 @@ public class AuthServiceImpl implements AuthService {
             throws BadRequestException, JsonProcessingException {
         String token = tokenAuthContext.authorizationToken();
         String methodArn = tokenAuthContext.methodArn();
+        var decodedToken = decodeToken(token);
 
         UserDetailsModel userDetailsModel =
-                objectMapper.readValue(decodeToken(token).getPayload(), UserDetailsModel.class);
+                objectMapper.readValue(decodedToken.getSubject(), UserDetailsModel.class);
 
         List<String> method = Arrays.asList(methodArn.split(":"));
         List<String> methodResource = Arrays.asList(method.get(METHOD_RESOURCE_PATH).split("/"));

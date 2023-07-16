@@ -16,13 +16,16 @@ import com.partaloski.model.user.UserRegistrationModel;
 import com.partaloski.service.UserService;
 import com.partaloski.utils.helper.ParameterHelper;
 
+import io.quarkus.amazon.lambda.runtime.FunctionError;
 import io.quarkus.funqy.Funq;
 
+import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.inject.Inject;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+@RegisterForReflection(targets={FunctionError.class})
 public class UserManagementFunction {
     @Inject UserService userService;
 
