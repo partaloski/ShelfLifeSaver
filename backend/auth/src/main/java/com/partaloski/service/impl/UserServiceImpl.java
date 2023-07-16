@@ -40,7 +40,7 @@ public class UserServiceImpl implements UserService {
     public UUID register(UserRegistrationModel userRegistrationModel)
             throws AlreadyExistsException, NotValidException {
         UserValidator.validateUserRegistration(userRegistrationModel);
-        logger.info("VALIDATED USER!!!!");
+
         return User.saveUser(userRegistrationModel).getId();
     }
 

@@ -94,10 +94,6 @@ public class UserManagementFunction {
                                                             body, USER_REGISTRATION_PASSWORD))
                                             .build();
 
-                            logger.info("INSIDE OF REGISTER/POST!");
-                            logger.info(registrationModel.toString());
-                            logger.info("-------------------------------");
-
                             return userService.register(registrationModel);
                         default:
                             throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);

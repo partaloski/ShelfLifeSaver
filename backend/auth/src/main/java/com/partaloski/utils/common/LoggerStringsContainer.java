@@ -20,4 +20,11 @@ public class LoggerStringsContainer {
             "Refresh token validated SUCCESSFULLY.";
     public static final String JWT_SERVICE_REFRESH_TOKEN_VALIDATION_FAILED =
             "Refresh token [{}] FAILED to be validated.";
+
+
+    //User
+    public static final String USER_ENTITY_ENCRYPTING_PASSWORD = "Encrypting User's password";
+    public static final String USER_ENTITY_CREATED_OBJECT = "Created User object";
+    public static final String USER_ENTITY_PERSISTING = "Persisting User object";
+    public static final String USER_ENTITY_PERSISTED_SUCCESSFULLY = "Persisted User object!";
 }

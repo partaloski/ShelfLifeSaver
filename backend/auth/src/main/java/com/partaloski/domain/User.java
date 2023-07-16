@@ -19,6 +19,8 @@ import org.slf4j.LoggerFactory;
 import java.util.Optional;
 import java.util.UUID;
 
+import static com.partaloski.utils.common.LoggerStringsContainer.*;
+
 @Data
 @Entity
 @Table(name = "users")
@@ -76,12 +78,9 @@ public class User extends PanacheEntityBase {
 
     @Transactional
     public static User saveUser(UserRegistrationModel userRegistrationModel) {
-        logger.info("SAVING USER");
+        logger.info(USER_ENTITY_ENCRYPTING_PASSWORD);
         String rawPassword = userRegistrationModel.getPassword();
         String encryptedPassword = BcryptUtil.bcryptHash(rawPassword);
-
-        logger.info("ENCRYPTED PASSWORD");
-        logger.info("Creating user object");
 
         User user =
                 User.builder()
@@ -94,11 +93,11 @@ public class User extends PanacheEntityBase {
                         .family(null)
                         .isDisabled(false)
                         .build();
-        logger.info("CREATED USER OBJECT");
+        logger.info(USER_ENTITY_CREATED_OBJECT);
 
-        logger.info("PERSISTING USER OBJECT");
+        logger.info(USER_ENTITY_PERSISTING);
         user.persist();
-        logger.info("PERSISTED USER OBJECT");
+        logger.info(USER_ENTITY_PERSISTED_SUCCESSFULLY);
 
         return user;
     }
