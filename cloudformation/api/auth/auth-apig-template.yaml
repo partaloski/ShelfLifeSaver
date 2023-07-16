@@ -57,6 +57,24 @@ Resources:
                 - ssm:*
                 - secretsmanager:*
               Resource: '*'
+  ApiAuthPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ApiAuthFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ApiAuthFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:*/*
+  ApiAuthAliasPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ApiAuthFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Sub ${ApiAuthFunction.Alias}
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:*/*
 
 Outputs:
   ApiAuthorizationFunctionArn:
