@@ -45,10 +45,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserDetailsModel getUserDetails(String token) throws JsonProcessingException {
+    public UserDetailsModel getUserDetails(String token) throws JsonProcessingException, NotFoundException {
         var decodedJwt = authService.decodeToken(token);
 
-        return objectMapper.readValue(decodedJwt.getPayload(), UserDetailsModel.class);
+        var userModel = objectMapper.readValue(decodedJwt.getSubject(), UserDetailsModel.class);
+
+        return getUserDetails(userModel.getId());
     }
 
     @Override

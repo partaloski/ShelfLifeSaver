@@ -13,7 +13,9 @@ import java.util.UUID;
 
 public interface UserService {
     UUID register(UserRegistrationModel userRegistrationModel) throws AlreadyExistsException, NotValidException;
-    UserDetailsModel getUserDetails(String token) throws JsonProcessingException;
+
+    UserDetailsModel getUserDetails(String token) throws JsonProcessingException, NotFoundException;
+
     UserDetailsModel getUserDetails(UUID id) throws NotFoundException;
     TokenResponseContext login(String username, String password) throws BadRequestException, JsonProcessingException, NotFoundException;
 
