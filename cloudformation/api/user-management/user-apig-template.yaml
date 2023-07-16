@@ -157,7 +157,7 @@ Resources:
                 uri:
                   Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UserManagementFunction.Alias}/invocations
                 passthroughBehavior: "when_no_templates"
-                httpMethod: "GET"
+                httpMethod: "POST"
                 contentHandling: "CONVERT_TO_TEXT"
                 type: "aws_proxy"
             options:

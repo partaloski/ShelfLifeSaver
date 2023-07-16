@@ -6,6 +6,7 @@ on:
     paths: 
       - '.github/workflows/api-auth-cloudformation-migration.yml'
       - 'backend/auth/**'
+      - 'cloudformation/api/auth/**'
 jobs:
   update-auth-api-stack-cloudformation:
     permissions:
