@@ -8,6 +8,7 @@ public class ExceptionStringsContainer {
     //IllegalStateException
     public static final String ILLEGAL_UTILITY_CLASS_INITIALIZATION = "Utility class, should not be initialized";
     public static final String ILLEGAL_METHOD_NOT_IMPLEMENTED = "HTTP Method not implemented!";
+    public static final String ILLEGAL_REQUEST_NOT_IMPLEMENTED = "Request Mapping not implemented!";
 
     //RuntimeException
     public static final String RUNTIME_DATABASE_CONFIG_FAILED_CREATION = "Database Instance Config failed to be created.";

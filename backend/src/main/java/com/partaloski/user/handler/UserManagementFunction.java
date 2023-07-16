@@ -4,6 +4,7 @@ import static com.partaloski.common.model.common.HttpMethods.GET_METHOD;
 import static com.partaloski.common.model.common.HttpMethods.POST_METHOD;
 import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_METHOD_NOT_IMPLEMENTED;
 
+import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_REQUEST_NOT_IMPLEMENTED;
 import static com.partaloski.common.utils.common.MethodConstants.*;
 import static com.partaloski.common.utils.common.ParameterConstants.*;
 import static java.util.Objects.isNull;
@@ -102,7 +103,7 @@ public class UserManagementFunction {
                             throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }
                 default:
-                    throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                    throw new IllegalStateException(ILLEGAL_REQUEST_NOT_IMPLEMENTED);
             }
         } catch (Exception e) {
             logger.error(e.getMessage());

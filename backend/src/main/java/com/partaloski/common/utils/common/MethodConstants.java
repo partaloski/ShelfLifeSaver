@@ -7,7 +7,7 @@ public class MethodConstants {
         throw new IllegalStateException(ILLEGAL_UTILITY_CLASS_INITIALIZATION);
     }
 
-    public static final String USER_DATA_PATH = "/user/data";
+    public static final String USER_DATA_PATH = "/users/data";
     public static final String LOGIN_PATH = "/users/auth/login";
     public static final String REFRESH_TOKEN_PATH = "/users/auth/refresh-token";
     public static final String REGISTER_PATH = "/users/register";
