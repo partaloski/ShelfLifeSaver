@@ -4,6 +4,7 @@ import static com.partaloski.common.model.common.HttpMethods.GET_METHOD;
 import static com.partaloski.common.model.common.HttpMethods.POST_METHOD;
 import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_METHOD_NOT_IMPLEMENTED;
 import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_REQUEST_NOT_IMPLEMENTED;
+import static com.partaloski.common.utils.common.Constants.OK;
 import static com.partaloski.manufacturer.utils.constants.MethodConstants.MANUFACTURERS;
 import static com.partaloski.manufacturer.utils.constants.ParameterConstants.MANUFACTURER_NAME_PARAM;
 
@@ -60,7 +61,7 @@ public class ManufacturerFunction {
                                             .build();
 
                             manufacturerService.addManufacturer(manufacturerRequestModel);
-                            break;
+                            return OK;
                         default:
                             throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }
