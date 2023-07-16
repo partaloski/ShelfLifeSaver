@@ -38,7 +38,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public AuthPolicy authorize(TokenAuthContext tokenAuthContext)
-            throws BadRequestException, JsonProcessingException {
+            throws JsonProcessingException {
         String token = tokenAuthContext.authorizationToken();
         String methodArn = tokenAuthContext.methodArn();
         var decodedToken = decodeToken(token);
