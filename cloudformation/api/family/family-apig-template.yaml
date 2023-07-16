@@ -59,30 +59,30 @@ Resources:
                 - secretsmanager:*
               Resource: '*'
       Events:
-        UserManagementDataGet:
+        FamiliesGet:
           Type: Api
           Properties:
-            RestApiId: !Ref UserManagementApiGateway
-            Path: /users/data
+            RestApiId: !Ref FamiliesApiGateway
+            Path: /families
             Method: get
-        UserManagementRegisterPost:
+        FamiliesPost:
           Type: Api
           Properties:
-            RestApiId: !Ref UserManagementApiGateway
-            Path: /users/register
+            RestApiId: !Ref FamiliesApiGateway
+            Path: /families
             Method: post
-        UserManagementLoginPost:
+        FamiliesPut:
           Type: Api
           Properties:
-            RestApiId: !Ref UserManagementApiGateway
-            Path: /users/auth/login
-            Method: post
-        UserManagementRefreshTokenPost:
+            RestApiId: !Ref FamiliesApiGateway
+            Path: /families
+            Method: put
+        FamiliesDelete:
           Type: Api
           Properties:
-            RestApiId: !Ref UserManagementApiGateway
-            Path: /users/auth/refresh-token
-            Method: post
+            RestApiId: !Ref FamiliesApiGateway
+            Path: /families
+            Method: delete
 
   FamiliesGetLambdaPermission:
     Type: "AWS::Lambda::Permission"
@@ -227,9 +227,9 @@ Resources:
 Outputs:
   FamiliesApiArn:
     Description: Families API endpoint Arn
-    Value: !Sub 'arn:aws:apigateway:${AWS::Region}::/restapis/${UserManagementApiGateway}/stages/${UserManagementApiGateway.Stage}'
+    Value: !Sub 'arn:aws:apigateway:${AWS::Region}::/restapis/${FamiliesApiGateway}/stages/${FamiliesApiGateway.Stage}'
     Export:
-      Name: !Sub "${AWS::StackName}-UserManagementApiArn"
+      Name: !Sub "${AWS::StackName}-FamiliesApiArn"
   FamiliesApiUrl:
     Description: Families API endpoint
-    Value: !Sub 'https://${UserManagementApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${UserManagementApiGateway.Stage}'
+    Value: !Sub 'https://${FamiliesApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${FamiliesApiGateway.Stage}'
