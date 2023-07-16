@@ -5,7 +5,7 @@ import com.partaloski.common.exception.NotValidException;
 import com.partaloski.family.model.FamilyRequestModel;
 
 import static com.partaloski.common.utils.common.Constants.FAMILY_NAME_PATTERN;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
 import static com.partaloski.family.utils.constants.ExceptionStringsConstants.NOT_VALID_FAMILY_NAME;
 import static com.partaloski.family.utils.constants.ExceptionStringsConstants.NOT_VALID_FAMILY_NAME_TAKEN;
 import static java.util.Objects.isNull;

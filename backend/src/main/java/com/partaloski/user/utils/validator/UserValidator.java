@@ -8,7 +8,7 @@ import com.partaloski.user.model.user.UserRegistrationModel;
 import java.util.regex.Matcher;
 
 import static com.partaloski.common.utils.common.Constants.*;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.*;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.*;
 import static java.util.Objects.isNull;
 
 public class UserValidator {

@@ -7,8 +7,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Inject;
 
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.RUNTIME_JWT_ALGORITHMS_FAILED_CREATION;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.RUNTIME_JWT_VERIFIERS_FAILED_CREATION;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.RUNTIME_JWT_ALGORITHMS_FAILED_CREATION;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.RUNTIME_JWT_VERIFIERS_FAILED_CREATION;
 import static com.partaloski.common.utils.common.ParameterConstants.SM_ACCESS_TOKEN_SECRET_PARAM;
 import static com.partaloski.common.utils.common.ParameterConstants.SM_REFRESH_TOKEN_SECRET_PARAM;
 

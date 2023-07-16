@@ -3,7 +3,7 @@ package com.partaloski.user.utils.mapper;
 import com.partaloski.common.domain.User;
 import com.partaloski.common.model.user.UserDetailsModel;
 
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
 
 public class UserMapper {
     private UserMapper() {

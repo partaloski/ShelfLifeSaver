@@ -1,0 +1,17 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ShelfLifeSaver Manufacturers Management Parent Template
+
+Resources:
+  ManufacturersApiNestedStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./packaged/packaged-manufacturer-apig-template.yaml
+
+  FamiliesApiParameterNestedStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./packaged/packaged-manufacturer-params-template.yaml
+      Parameters:
+        ManufacturersApiRef: !GetAtt ManufacturersApiNestedStack.Outputs.ManufacturersApiUrl
+    DependsOn:
+      - ManufacturersApiNestedStack

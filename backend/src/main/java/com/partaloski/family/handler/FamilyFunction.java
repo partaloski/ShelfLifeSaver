@@ -13,12 +13,10 @@ import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.UUID;
-
 import static com.partaloski.common.model.common.HttpMethods.*;
 import static com.partaloski.common.utils.common.Constants.OK;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_METHOD_NOT_IMPLEMENTED;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_REQUEST_NOT_IMPLEMENTED;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_METHOD_NOT_IMPLEMENTED;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_REQUEST_NOT_IMPLEMENTED;
 import static com.partaloski.family.utils.constants.MethodConstants.FAMILIES;
 import static com.partaloski.family.utils.constants.ParameterConstants.*;
 import static java.util.Objects.isNull;

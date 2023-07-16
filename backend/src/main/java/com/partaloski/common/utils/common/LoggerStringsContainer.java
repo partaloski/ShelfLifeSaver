@@ -1,6 +1,6 @@
 package com.partaloski.common.utils.common;
 
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
 
 public class LoggerStringsContainer {
     private LoggerStringsContainer() {

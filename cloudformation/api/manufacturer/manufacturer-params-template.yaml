@@ -1,0 +1,16 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ShelfLifeSaver Manufacturers Management Parameter Template
+
+Parameters:
+  ManufacturersApiRef:
+    Type: String
+    Default: ''
+
+Resources:
+  ManufacturersApiEndpoint:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Name: ManufacturersApiEndpoint
+      Value: !Ref ManufacturersApiRef
+      Description: Manufacturers API endpoint

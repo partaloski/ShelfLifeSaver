@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import static com.partaloski.common.utils.common.DatabaseConstants.*;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.RUNTIME_DATABASE_CONFIG_FAILED_CREATION;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.RUNTIME_DATABASE_CONFIG_FAILED_CREATION;
 
 @ApplicationScoped
 @Unremovable

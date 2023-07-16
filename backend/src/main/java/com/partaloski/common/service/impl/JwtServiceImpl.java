@@ -20,7 +20,7 @@ import java.util.Date;
 
 import static com.partaloski.common.utils.common.Constants.ACCESS_TOKEN_VALID_FOR_MILLISECONDS;
 import static com.partaloski.common.utils.common.Constants.REFRESH_TOKEN_VALID_FOR_MILLISECONDS;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.BAD_REQUEST_TOKEN_NOT_VALID;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.BAD_REQUEST_TOKEN_NOT_VALID;
 import static com.partaloski.common.utils.common.LoggerStringsContainer.*;
 
 @Default

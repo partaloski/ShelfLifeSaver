@@ -1,7 +1,7 @@
 package com.partaloski.common.utils.common;
 
-public class ExceptionStringsContainer {
-    private ExceptionStringsContainer() {
+public class CommonExceptionConstants {
+    private CommonExceptionConstants() {
         throw new IllegalStateException(ILLEGAL_UTILITY_CLASS_INITIALIZATION);
     }
 

@@ -24,7 +24,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static com.partaloski.common.utils.common.Constants.*;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.NOT_FOUND_USER_WITH_ID;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.NOT_FOUND_USER_WITH_ID;
 
 @ApplicationScoped
 public class AuthServiceImpl implements AuthService {

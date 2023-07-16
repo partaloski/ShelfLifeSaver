@@ -1,0 +1,15 @@
+package com.partaloski.manufacturer.model;
+
+import com.partaloski.common.model.request.FunctionRequest;
+import io.quarkus.runtime.annotations.RegisterForReflection;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@RegisterForReflection
+public class ManufacturerSearchFunctionRequest extends FunctionRequest {
+    ManufacturerQueryModel queryParams;
+}

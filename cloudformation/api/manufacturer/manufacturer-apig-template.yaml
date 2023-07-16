@@ -1,0 +1,177 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: 'AWS::Serverless-2016-10-31'
+Description: ShelfLifeSaver Manufacturers APIGW Template
+
+Parameters:
+  DatabaseHost:
+    Type: String
+    Default: 'slsdb.cjmv30k9i5ym.eu-central-1.rds.amazonaws.com'
+  DatabasePort:
+    Type: String
+    Default: '5432'
+  DatabaseName:
+    Type: String
+    Default: 'slsdb'
+  ApiAuthorizerFunction:
+    Type: String
+    Description: 'ARN value of authorization lambda function'
+    Default: '{{resolve:ssm:ApiAuthorizationFunctionArn:1}}'
+
+
+Globals:
+  Function:
+    Timeout: 20
+    MemorySize: 1024
+    Runtime: provided.al2
+    CodeUri: ../../../backend/target/manufacturer/function.zip
+  Api:
+    OpenApiVersion: 3.0.1
+
+Resources:
+  ManufacturerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.quarkus.funqy.lambda.FunqyStreamHandler::handleRequest
+      Runtime: provided.al2
+      Timeout: 20
+      MemorySize: 1024
+      AutoPublishAlias: ManufacturerFn
+      Description: Manufacturer Function
+      Environment:
+        Variables:
+          QUARKUS_DATASOURCE_JDBC_URL: !Sub jdbc:postgresql://${DatabaseHost}:5432/${DatabaseName}
+          QUARKUS_PROFILES: manufacturer
+      Policies:
+        - AWSLambdaExecute
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:GetObjectACL
+              Resource: arn:aws:s3:::*
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - rds:*
+                - ssm:*
+                - secretsmanager:*
+              Resource: '*'
+      Events:
+        ManufacturersGet:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ManufacturersApiGateway
+            Path: /manufacturers
+            Method: get
+        ManufacturersPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ManufacturersApiGateway
+            Path: /manufacturers
+            Method: post
+
+  ManufacturersGetLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ManufacturerFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ManufacturerFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ManufacturersApiGateway}/*/GET/manufacturers
+
+  ManufacturersPostLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ManufacturerFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ManufacturerFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ManufacturersApiGateway}/*/POST/manufacturers
+
+  ManufacturersApiGateway:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: dev
+      EndpointConfiguration: EDGE
+      DefinitionBody:
+        swagger: "2.0"
+        info:
+          title: "Manufacturers API Gateway"
+        x-amazon-apigateway-binary-media-types:
+          - "multipart/form-data"
+        securityDefinitions:
+          manufacturers-api-authorizer:
+            type: apiKey
+            name: Authorization
+            in: header
+            x-amazon-apigateway-authtype: oauth2
+            x-amazon-apigateway-authorizer:
+              type: token
+              authorizerUri: !Ref ApiAuthorizerFunction
+              authorizerResultTtlInSeconds: 0
+        paths:
+          "/manufacturers":
+            get:
+              description: Get a list of all Manufacturers
+              produces:
+                - "application/json"
+              security:
+                - manufacturers-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ManufacturerFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            post:
+              description: Create new Manufacturer
+              produces:
+                - "application/json"
+              security:
+                - manufacturers-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ManufacturerFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            options:
+              description: API Options for Manufacturers
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'POST,GET,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          
+          
+Outputs:
+  ManufacturersApiArn:
+    Description: Manufacturers API endpoint Arn
+    Value: !Sub 'arn:aws:apigateway:${AWS::Region}::/restapis/${ManufacturersApiGateway}/stages/${ManufacturersApiGateway.Stage}'
+    Export:
+      Name: !Sub "${AWS::StackName}-ManufacturersApiArn"
+  ManufacturersApiUrl:
+    Description: Manufacturers API endpoint
+    Value: !Sub 'https://${ManufacturersApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${ManufacturersApiGateway.Stage}'

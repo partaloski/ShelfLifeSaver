@@ -2,7 +2,7 @@ package com.partaloski.common.utils.common;
 
 public class ParameterConstants {
     private ParameterConstants() {
-        throw new IllegalStateException(ExceptionStringsContainer.ILLEGAL_UTILITY_CLASS_INITIALIZATION);
+        throw new IllegalStateException(CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION);
     }
 
     public static final String PATH_PARAM = "path";

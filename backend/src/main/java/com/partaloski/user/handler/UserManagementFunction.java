@@ -2,9 +2,9 @@ package com.partaloski.user.handler;
 
 import static com.partaloski.common.model.common.HttpMethods.GET_METHOD;
 import static com.partaloski.common.model.common.HttpMethods.POST_METHOD;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_METHOD_NOT_IMPLEMENTED;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_METHOD_NOT_IMPLEMENTED;
 
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_REQUEST_NOT_IMPLEMENTED;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_REQUEST_NOT_IMPLEMENTED;
 import static com.partaloski.common.utils.common.MethodConstants.*;
 import static com.partaloski.common.utils.common.ParameterConstants.*;
 import static java.util.Objects.isNull;

@@ -1,7 +1,7 @@
 package com.partaloski.user.service.impl;
 
 import static com.partaloski.common.domain.User.findUserByEmailOrUsername;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.*;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.*;
 
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.fasterxml.jackson.core.JsonProcessingException;

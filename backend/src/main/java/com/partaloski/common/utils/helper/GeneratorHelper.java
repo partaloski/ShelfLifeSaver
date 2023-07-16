@@ -3,7 +3,7 @@ package com.partaloski.common.utils.helper;
 import java.util.Random;
 
 import static com.partaloski.common.utils.common.Constants.ALL_CAPITAL_LETTERS;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
 
 public class GeneratorHelper {
     private GeneratorHelper() {

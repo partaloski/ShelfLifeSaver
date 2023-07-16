@@ -3,8 +3,8 @@ package com.partaloski.common.utils.helper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.partaloski.common.exception.BadRequestException;
 
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.BAD_REQUEST_PARAM_NOT_FOUND;
-import static com.partaloski.common.utils.common.ExceptionStringsContainer.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.BAD_REQUEST_PARAM_NOT_FOUND;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
 import static com.partaloski.common.utils.common.ParameterConstants.PATH_PARAM;
 
 public class ParameterHelper {
