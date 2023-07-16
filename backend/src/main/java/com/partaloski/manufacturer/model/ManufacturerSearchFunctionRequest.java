@@ -1,5 +1,6 @@
 package com.partaloski.manufacturer.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.partaloski.common.model.request.FunctionRequest;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import lombok.AllArgsConstructor;
@@ -11,5 +12,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @RegisterForReflection
 public class ManufacturerSearchFunctionRequest extends FunctionRequest {
+    @JsonProperty("queryStringParameters")
     ManufacturerQueryModel queryParams;
 }

@@ -19,7 +19,7 @@ public class ManufacturerValidator {
     }
 
     private static void validateManufacturerName(String name) throws NotValidException {
-        if(isNull(name)){
+        if(isNull(name) || name.length() > 30){
             throw new NotValidException(
                     String.format(NOT_VALID_MANUFACTURER_NAME, name)
             );

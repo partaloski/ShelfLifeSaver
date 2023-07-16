@@ -4,6 +4,7 @@ import com.partaloski.manufacturer.model.ManufacturerRequestModel;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,6 +17,7 @@ import java.util.UUID;
 
 @Data
 @Entity
+@Table(name="manufacturers")
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
