@@ -5,10 +5,12 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import static com.partaloski.utils.common.ParameterConstants.AUTH_HEADER;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class AuthorizationHeaders {
-    @JsonProperty("Authorization")
+    @JsonProperty(AUTH_HEADER)
     private String authorization;
 }

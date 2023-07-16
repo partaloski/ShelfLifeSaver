@@ -17,7 +17,7 @@ public class ParameterConstants {
 
     public static final String AUTH_LOGIN_USER_PARAM = "user";
     public static final String AUTH_LOGIN_PASSWORD_PARAM = "password";
-    public static final String AUTH_REFRESH_TOKEN_PARAM = "password";
+    public static final String AUTH_REFRESH_TOKEN_PARAM = "refreshToken";
 
     public static final String AUTH_HEADER = "Authorization";
 

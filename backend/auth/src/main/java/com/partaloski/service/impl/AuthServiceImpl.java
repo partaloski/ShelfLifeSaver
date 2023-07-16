@@ -97,7 +97,7 @@ public class AuthServiceImpl implements AuthService {
         DecodedJWT decodedJWT = decodeToken(token);
 
         UserDetailsModel userDetailsModel =
-                objectMapper.readValue(decodedJWT.getPayload(), UserDetailsModel.class);
+                objectMapper.readValue(decodedJWT.getSubject(), UserDetailsModel.class);
 
         return User.findUserById(userDetailsModel.getId())
                 .orElseThrow(
