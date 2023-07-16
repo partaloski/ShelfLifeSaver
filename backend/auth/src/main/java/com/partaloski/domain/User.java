@@ -8,6 +8,7 @@ import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.persistence.*;
 
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,9 +30,13 @@ public class User extends PanacheEntityBase {
     @Id UUID id;
     String username;
     String email;
+
+    @Column(name="first_name")
     String firstName;
+    @Column(name="last_name")
     String lastName;
     String password;
+    @Column(name="is_disabled")
     Boolean isDisabled;
 
     @ManyToOne
@@ -42,7 +47,7 @@ public class User extends PanacheEntityBase {
     private static final Logger logger = LoggerFactory.getLogger(User.class);
 
     public static Optional<User> findUserById(UUID id) {
-        Optional<User> user = User.find("id", id).singleResultOptional();
+        Optional<User> user = find("id", id).singleResultOptional();
 
         if (user.isPresent() && Boolean.TRUE.equals(user.get().isDisabled)) {
             return Optional.empty();
@@ -62,13 +67,14 @@ public class User extends PanacheEntityBase {
     }
 
     public static Optional<User> findUserByEmail(String email) {
-        return User.find("email", email).singleResultOptional();
+        return find("email", email).singleResultOptional();
     }
 
     public static Optional<User> findUserByUsername(String username) {
-        return User.find("username", username).singleResultOptional();
+        return find("username", username).singleResultOptional();
     }
 
+    @Transactional
     public static User saveUser(UserRegistrationModel userRegistrationModel) {
         logger.info("SAVING USER");
         String rawPassword = userRegistrationModel.getPassword();

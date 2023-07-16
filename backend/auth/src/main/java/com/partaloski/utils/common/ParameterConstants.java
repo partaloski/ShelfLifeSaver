@@ -21,4 +21,10 @@ public class ParameterConstants {
 
     public static final String AUTH_HEADER = "Authorization";
 
+    public static final String USER_REGISTRATION_FIRST_NAME = "firstName";
+    public static final String USER_REGISTRATION_LAST_NAME = "lastName";
+    public static final String USER_REGISTRATION_USERNAME = "username";
+    public static final String USER_REGISTRATION_EMAIL = "email";
+    public static final String USER_REGISTRATION_PASSWORD = "password";
+
 }

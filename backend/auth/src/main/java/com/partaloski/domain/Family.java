@@ -20,6 +20,7 @@ public class Family {
     UUID id;
 
     String name;
+    String code;
 
     @OneToMany
     @JoinColumn(name="id")

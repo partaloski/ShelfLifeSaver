@@ -2,16 +2,17 @@ package com.partaloski.service.impl;
 
 import com.partaloski.service.AwsService;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Default;
 import jakarta.inject.Inject;
 import software.amazon.awssdk.auth.credentials.AwsCredentials;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 import software.amazon.awssdk.services.ssm.SsmClient;
-import software.amazon.awssdk.services.ssm.SsmClientBuilder;
 
 import static com.partaloski.utils.helper.AwsSecretsHelper.generateGetParameterRequest;
 import static com.partaloski.utils.helper.AwsSecretsHelper.generateSecretValueRequest;
 
+@Default
 @ApplicationScoped
 public class AwsServiceImpl implements AwsService {
     private final SsmClient ssmClient;

@@ -11,6 +11,7 @@ import com.partaloski.model.security.JwtVerifiers;
 import com.partaloski.model.user.UserDetailsModel;
 import com.partaloski.service.JwtService;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Default;
 import jakarta.inject.Inject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +23,7 @@ import static com.partaloski.utils.common.Constants.REFRESH_TOKEN_VALID_FOR_MILL
 import static com.partaloski.utils.common.ExceptionStringsContainer.BAD_REQUEST_TOKEN_NOT_VALID;
 import static com.partaloski.utils.common.LoggerStringsContainer.*;
 
+@Default
 @ApplicationScoped
 public class JwtServiceImpl implements JwtService {
     private static final Logger logger = LoggerFactory.getLogger(JwtServiceImpl.class);
