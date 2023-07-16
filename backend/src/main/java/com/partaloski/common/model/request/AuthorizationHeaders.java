@@ -1,4 +1,4 @@
-package com.partaloski.common.model.common;
+package com.partaloski.common.model.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;

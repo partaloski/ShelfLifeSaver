@@ -1,0 +1,16 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ShelfLifeSaver Families Management Parameter Template
+
+Parameters:
+  FamiliesApiRef:
+    Type: String
+    Default: ''
+
+Resources:
+  FamiliesApiEndpoint:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Type: String
+      Name: FamiliesApiEndpoint
+      Value: !Ref FamiliesApiRef
+      Description: Families API endpoint

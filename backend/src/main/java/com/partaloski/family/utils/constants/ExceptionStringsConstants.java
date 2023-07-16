@@ -1,0 +1,12 @@
+package com.partaloski.family.utils.constants;
+
+public class ExceptionStringsConstants {
+
+    //NotValid
+    public static final String NOT_VALID_FAMILY_NAME = "The family name \"%s\" is not valid.";
+    public static final String NOT_VALID_FAMILY_NAME_TAKEN = "The family name \"%s\" is already taken.";
+
+    //NotFound
+    public static final String NOT_FOUND_FAMILY_WITH_ID = "Family with ID \"%s\" does not exist.";
+    public static final String NOT_FOUND_FAMILY_WITH_CODE = "Family with code \"%s\" cannot be found.";
+}

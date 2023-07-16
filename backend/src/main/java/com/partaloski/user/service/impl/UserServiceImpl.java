@@ -3,8 +3,10 @@ package com.partaloski.user.service.impl;
 import static com.partaloski.common.domain.User.findUserByEmailOrUsername;
 import static com.partaloski.common.utils.common.ExceptionStringsContainer.*;
 
+import com.auth0.jwt.interfaces.DecodedJWT;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.partaloski.common.domain.Family;
 import com.partaloski.common.domain.User;
 import com.partaloski.common.exception.AlreadyExistsException;
 import com.partaloski.common.exception.BadRequestException;
@@ -53,13 +55,16 @@ public class UserServiceImpl implements UserService {
         return getUserDetails(userModel.getId());
     }
 
-    @Override
-    public UserDetailsModel getUserDetails(UUID id) throws NotFoundException{
-        User user =
-                User.findUserById(id)
+    private User findById(UUID id) throws NotFoundException {
+        return User.findUserById(id)
                         .orElseThrow(
                                 () -> new NotFoundException(String.format(NOT_FOUND_USER_WITH_ID, id.toString()))
                         );
+    }
+
+    @Override
+    public UserDetailsModel getUserDetails(UUID id) throws NotFoundException{
+        var user = findById(id);
 
         return UserMapper.mapToModel(user);
     }
@@ -84,5 +89,24 @@ public class UserServiceImpl implements UserService {
     public TokenResponseContext refreshToken(String token)
             throws BadRequestException, JsonProcessingException, NotFoundException {
         return authService.validateAndRefreshTokens(token);
+    }
+
+    @Override
+    public void setFamilyForUser(UUID userId, Family family) throws NotFoundException {
+        var user = findById(userId);
+
+        user.setFamily(family);
+
+        user.persist();
+    }
+
+    @Override
+    public User findUserByToken(String token) throws JsonProcessingException, NotFoundException {
+        DecodedJWT decodedJWT = authService.decodeToken(token);
+
+        UserDetailsModel userModel = objectMapper.readValue(decodedJWT.getSubject(), UserDetailsModel.class);
+
+        return User.findUserById(userModel.getId())
+                .orElseThrow(() -> new NotFoundException(String.format(NOT_FOUND_USER_WITH_ID, userModel.getId())));
     }
 }

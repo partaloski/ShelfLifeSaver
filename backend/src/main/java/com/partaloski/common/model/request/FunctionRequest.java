@@ -1,6 +1,5 @@
-package com.partaloski.user.model.request;
+package com.partaloski.common.model.request;
 
-import com.partaloski.common.model.common.AuthorizationHeaders;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -8,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserManagementFunctionRequest {
+public class FunctionRequest {
     private AuthorizationHeaders headers;
     private String body;
     private String path;

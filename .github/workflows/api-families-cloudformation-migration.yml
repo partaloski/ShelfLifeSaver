@@ -1,0 +1,66 @@
+name: api-family-cloudformation-migration
+on:
+  push:
+    branches: 
+      - master
+    paths: 
+      - '.github/workflows/api-families-cloudformation-migration.yml'
+      - 'backend/src/main/java/com/partaloski/common/**'
+      - 'backend/src/main/java/com/partaloski/family/**'
+      - 'cloudformation/api/family/**'
+jobs:
+  update-family-api-stack-cloudformation:
+    permissions:
+      id-token: write
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v2
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v2
+        with:
+          java-version: '17'
+          distribution: 'adopt'
+
+      - name: Build Backend - Family Management Function
+        run: |
+          cd ./backend &&
+          chmod +x mvnw &&
+          ./mvnw package "-Pnative" "-Dquarkus.native.container-build=true" "-Dquarkus.profile=family" &&
+          cd ./target &&
+          mkdir family &&
+          cp ./function.zip ./family/function.zip &&
+          cd ../../../
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-region: eu-central-1
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      - name: Set up AWS SAM
+        uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+
+      - name: Prepare Staging Directory
+        run: mkdir -p cloudformation/api/family/packaged
+
+      - name: Package Family - API Gateway Template
+        run: sam package --template-file ./cloudformation/api/family/family-apig-template.yaml --output-template-file ./cloudformation/api/family/packaged/packaged-family-apig-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
+
+      - name: Package Family - Parameters Template
+        run: sam package --template-file ./cloudformation/api/family/family-params-template.yaml --output-template-file ./cloudformation/api/family/packaged/packaged-family-params-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
+
+      - name: Package Family - Parent Template
+        run: sam package --template-file ./cloudformation/api/family/family-parent-template.yaml --output-template-file ./cloudformation/api/family/packaged/packaged-family-parent-template.yaml --s3-bucket ${{ secrets.AWS_S3_BUCKET_CF }} --force-upload
+
+      - name: Create/Update sls-family CF stack to AWS
+        uses: aws-actions/aws-cloudformation-github-deploy@v1
+        with:
+          name: sls-family
+          capabilities: CAPABILITY_IAM,CAPABILITY_AUTO_EXPAND
+          template: ./cloudformation/api/family/packaged/packaged-family-parent-template.yaml

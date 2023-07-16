@@ -12,7 +12,7 @@ import static java.util.Objects.isNull;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.partaloski.user.model.request.UserManagementFunctionRequest;
+import com.partaloski.common.model.request.FunctionRequest;
 import com.partaloski.user.model.user.UserRegistrationModel;
 import com.partaloski.user.service.UserService;
 import com.partaloski.common.utils.helper.ParameterHelper;
@@ -34,7 +34,7 @@ public class UserManagementFunction {
     private static final Logger logger = LoggerFactory.getLogger(UserManagementFunction.class);
 
     @Funq("userManagementFunction")
-    public Object authorizeUser(UserManagementFunctionRequest request)
+    public Object authorizeUser(FunctionRequest request)
             throws JsonProcessingException {
         try {
             String httpMethod = request.getHttpMethod();
