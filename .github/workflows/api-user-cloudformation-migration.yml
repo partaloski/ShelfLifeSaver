@@ -5,7 +5,8 @@ on:
       - master
     paths: 
       - '.github/workflows/api-user-cloudformation-migration.yml'
-      - 'backend/auth/**'
+      - 'backend/src/main/java/com/partaloski/common/**'
+      - 'backend/src/main/java/com/partaloski/user/**'
       - 'cloudformation/api/user-management/**'
 jobs:
   update-user-api-stack-cloudformation:
@@ -25,7 +26,7 @@ jobs:
 
       - name: Build Backend - User Management Function
         run: |
-          cd ./backend/auth &&
+          cd ./backend &&
           chmod +x mvnw &&
           ./mvnw package "-Pnative" "-Dquarkus.native.container-build=true" "-Dquarkus.profile=user" &&
           cd ./target &&

@@ -1,0 +1,25 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: AWS Serverless Quarkus - quarkus-amazon-lambda-common-deployment
+Globals:
+  Api:
+    BinaryMediaTypes:
+      - "*/*"
+
+Resources:
+  ShelfLifeSaverNative:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.quarkus.funqy.lambda.FunqyStreamHandler::handleRequest
+      Runtime: provided.al2
+      CodeUri: target/function.zip
+      MemorySize: 128
+      Policies: AWSLambdaBasicExecutionRole
+      Timeout: 15
+      Environment:
+        Variables:
+          QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://slsdb.cjmv30k9i5ym.eu-central-1.rds.amazonaws.com:5432/slsdb
+          QUARKUS_DATASOURCE_CREDENTIALS_PROVIDER: custom
+          QUARKUS_FUNQY_EXPORT: userManagementFunction
+          QUARKUS_HTTP_PORT: 9091
+          QUARKUS_TEST_HTTP_PORT: 9092
