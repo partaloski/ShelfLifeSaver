@@ -20,7 +20,7 @@ Parameters:
 
 Globals:
   Function:
-    Timeout: 30
+    Timeout: 20
     MemorySize: 1024
     Runtime: provided.al2
     CodeUri: ../../../backend/auth/target/user/function.zip
@@ -33,7 +33,7 @@ Resources:
     Properties:
       Handler: io.quarkus.funqy.lambda.FunqyStreamHandler::handleRequest
       Runtime: provided.al2
-      Timeout: 30
+      Timeout: 20
       MemorySize: 1024
       AutoPublishAlias: UserManagementFn
       Description: User Management Function

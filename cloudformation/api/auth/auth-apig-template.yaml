@@ -2,6 +2,21 @@ AWSTemplateFormatVersion: '2010-09-09'
 Transform: 'AWS::Serverless-2016-10-31'
 Description: ShelfLifeSaver Authorization Service
 
+Parameters:
+  DatabaseHost:
+    Type: String
+    Default: 'slsdb.cjmv30k9i5ym.eu-central-1.rds.amazonaws.com'
+  DatabasePort:
+    Type: String
+    Default: '5432'
+  DatabaseName:
+    Type: String
+    Default: 'slsdb'
+  ApiAuthorizerFunction:
+    Type: String
+    Description: 'ARN value of authorization lambda function'
+    Default: '{{resolve:ssm:ApiAuthorizationFunctionArn:1}}'
+
 Globals:
   Function:
     Timeout: 15
@@ -20,6 +35,11 @@ Resources:
       Timeout: 30
       MemorySize: 1024
       AutoPublishAlias: AuthFunctionAlias
+      Description: Authorization Function
+      Environment:
+        Variables:
+          QUARKUS_DATASOURCE_JDBC_URL: !Sub jdbc:postgresql://${DatabaseHost}:5432/${DatabaseName}
+          QUARKUS_PROFILES: auth
       Policies:
         - AWSLambdaExecute
         - Version: '2012-10-17'
