@@ -22,7 +22,7 @@ Globals:
     Timeout: 15
     MemorySize: 1024
     Runtime: provided.al2
-    CodeUri: ../../../backend/auth/target/auth/function.zip
+    CodeUri: ../../../backend/target/auth/function.zip
   Api:
     OpenApiVersion: 3.0.1
 
