@@ -32,7 +32,7 @@ public class Family extends PanacheEntityBase {
     List<User> familyMembers;
 
     public static List<String> getAllFamilyCodes(){
-        return find("select code")
+        return find("select f.code from Family f")
                 .project(String.class)
                 .list();
     }
