@@ -1,71 +1,77 @@
 package com.partaloski.common.utils.mapper;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partaloski.common.exception.*;
 import com.partaloski.common.model.common.HttpStatus;
 import com.partaloski.common.model.function.FunctionResponse;
+import com.partaloski.common.utils.common.LoggerStringsContainer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
+import static com.partaloski.common.utils.common.LoggerStringsContainer.RESPONSE_JSON_FAILED;
 
 public class FunctionResponseMapper {
     private FunctionResponseMapper() {
         throw new IllegalStateException(ILLEGAL_UTILITY_CLASS_INITIALIZATION);
     }
-
-    public static FunctionResponse<Object> ok(Object data){
+    private static final ObjectMapper objectMapper = new ObjectMapper();
+    private static final Logger logger = LoggerFactory.getLogger(FunctionResponseMapper.class);
+    public static FunctionResponse ok(Object data){
         return FunctionResponse.builder()
-                .payload(data)
-                .status(HttpStatus.OK.getStatus())
+                .body(getBodyAsString(data))
+                .statusCode(HttpStatus.OK.getStatus())
                 .build();
     }
 
-    public static FunctionResponse<Object> created(Object data){
+    public static FunctionResponse created(Object data){
         return FunctionResponse.builder()
-                .payload(data)
-                .status(HttpStatus.CREATED.getStatus())
+                .body(getBodyAsString(data))
+                .statusCode(HttpStatus.CREATED.getStatus())
                 .build();
     }
 
-    public static FunctionResponse<Object> deleted(Object data){
+    public static FunctionResponse deleted(Object data){
         return FunctionResponse.builder()
-                .payload(data)
-                .status(HttpStatus.NO_CONTENT.getStatus())
+                .body(getBodyAsString(data))
+                .statusCode(HttpStatus.NO_CONTENT.getStatus())
                 .build();
     }
 
-    public static FunctionResponse<Object> error(Exception exception){
+    public static FunctionResponse error(Exception exception){
         if(exception instanceof AlreadyExistsException alreadyExistsException){
             return FunctionResponse
                     .builder()
-                    .payload(alreadyExistsException.getMessage())
-                    .status(alreadyExistsException.getResultCode().getStatus())
+                    .body(alreadyExistsException.getMessage())
+                    .statusCode(alreadyExistsException.getResultCode().getStatus())
                     .build();
         }
         if(exception instanceof BadRequestException badRequestException){
             return FunctionResponse
                     .builder()
-                    .payload(badRequestException.getMessage())
-                    .status(badRequestException.getResultCode().getStatus())
+                    .body(badRequestException.getMessage())
+                    .statusCode(badRequestException.getResultCode().getStatus())
                     .build();
         }
         if(exception instanceof NotFoundException notFoundException){
             return FunctionResponse
                     .builder()
-                    .payload(notFoundException.getMessage())
-                    .status(notFoundException.getResultCode().getStatus())
+                    .body(notFoundException.getMessage())
+                    .statusCode(notFoundException.getResultCode().getStatus())
                     .build();
         }
         if(exception instanceof NotValidException notValidException){
             return FunctionResponse
                     .builder()
-                    .payload(notValidException.getMessage())
-                    .status(notValidException.getResultCode().getStatus())
+                    .body(notValidException.getMessage())
+                    .statusCode(notValidException.getResultCode().getStatus())
                     .build();
         }
         if(exception instanceof NotImplementedException notImplementedException){
             return FunctionResponse
                     .builder()
-                    .payload(notImplementedException.getMessage())
-                    .status(notImplementedException.getResultCode().getStatus())
+                    .body(notImplementedException.getMessage())
+                    .statusCode(notImplementedException.getResultCode().getStatus())
                     .build();
         }
         else{
@@ -73,10 +79,20 @@ public class FunctionResponseMapper {
         }
     }
 
-    public static FunctionResponse<Object> serverError(Exception exception){
+    public static FunctionResponse serverError(Exception exception){
         return FunctionResponse.builder()
-                .payload(exception.getMessage())
-                .status(HttpStatus.SERVER_ERROR.getStatus())
+                .body(exception.getMessage())
+                .statusCode(HttpStatus.SERVER_ERROR.getStatus())
                 .build();
+    }
+
+    private static String getBodyAsString(Object body){
+        try{
+            return objectMapper.writeValueAsString(body);
+        }
+        catch (Exception e){
+            logger.error(RESPONSE_JSON_FAILED, e.getMessage());
+            return "";
+        }
     }
 }

@@ -9,7 +9,6 @@ import static com.partaloski.common.utils.common.MethodConstants.*;
 import static com.partaloski.common.utils.common.ParameterConstants.*;
 import static java.util.Objects.isNull;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partaloski.common.exception.AlreadyExistsException;
@@ -41,8 +40,7 @@ public class UserManagementFunction {
     private static final Logger logger = LoggerFactory.getLogger(UserManagementFunction.class);
 
     @Funq("userManagementFunction")
-    public FunctionResponse authorizeUser(FunctionRequest request)
-            throws JsonProcessingException {
+    public FunctionResponse authorizeUser(FunctionRequest request) {
         try {
             String httpMethod = request.getHttpMethod();
             String path = request.getPath();

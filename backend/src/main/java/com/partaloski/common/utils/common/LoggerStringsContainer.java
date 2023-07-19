@@ -27,4 +27,7 @@ public class LoggerStringsContainer {
     public static final String USER_ENTITY_CREATED_OBJECT = "Created User object";
     public static final String USER_ENTITY_PERSISTING = "Persisting User object";
     public static final String USER_ENTITY_PERSISTED_SUCCESSFULLY = "Persisted User object!";
+
+    //FunctionResponseMapper
+    public static final String RESPONSE_JSON_FAILED = "Failed to convert Object body to JSON error:{{}}";
 }

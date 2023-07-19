@@ -36,14 +36,14 @@ public class FamilyFunction{
     ObjectMapper objectMapper;
 
     @Funq("familyFunction")
-    public FunctionResponse handleRequest(FunctionRequest request) throws JsonProcessingException {
-        String httpMethod = request.getHttpMethod();
-        String path = request.getPath();
-        String token =
-                !isNull(request.getHeaders()) ? request.getHeaders().getAuthorization() : null;
-        JsonNode body = !isNull(request.getBody()) ? objectMapper.readTree(request.getBody()) : null;
-
+    public FunctionResponse handleRequest(FunctionRequest request) {
         try{
+            String httpMethod = request.getHttpMethod();
+            String path = request.getPath();
+            String token =
+                    !isNull(request.getHeaders()) ? request.getHeaders().getAuthorization() : null;
+            JsonNode body = !isNull(request.getBody()) ? objectMapper.readTree(request.getBody()) : null;
+
             switch (path){
                 case FAMILIES:
                     switch (httpMethod){

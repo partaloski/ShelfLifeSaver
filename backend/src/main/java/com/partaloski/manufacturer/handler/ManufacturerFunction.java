@@ -10,11 +10,8 @@ import static com.partaloski.manufacturer.utils.constants.ParameterConstants.MAN
 
 import static java.util.Objects.isNull;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.partaloski.common.exception.AlreadyExistsException;
-import com.partaloski.common.exception.BadRequestException;
 import com.partaloski.common.exception.NotImplementedException;
 import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.model.function.FunctionResponse;
@@ -42,14 +39,13 @@ public class ManufacturerFunction {
     private static final Logger logger = LoggerFactory.getLogger(ManufacturerFunction.class);
 
     @Funq("manufacturerFunction")
-    public FunctionResponse handleRequest(ManufacturerSearchFunctionRequest request)
-            throws JsonProcessingException, NotValidException {
-        String httpMethod = request.getHttpMethod();
-        String path = request.getPath();
-        JsonNode body =
-                !isNull(request.getBody()) ? objectMapper.readTree(request.getBody()) : null;
-
+    public FunctionResponse handleRequest(ManufacturerSearchFunctionRequest request) {
         try {
+            String httpMethod = request.getHttpMethod();
+            String path = request.getPath();
+            JsonNode body =
+                    !isNull(request.getBody()) ? objectMapper.readTree(request.getBody()) : null;
+
             switch (path) {
                 case MANUFACTURERS:
                     switch (httpMethod) {
