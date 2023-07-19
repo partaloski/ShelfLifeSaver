@@ -1,4 +1,4 @@
-package com.partaloski.common.model.request;
+package com.partaloski.common.model.function;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

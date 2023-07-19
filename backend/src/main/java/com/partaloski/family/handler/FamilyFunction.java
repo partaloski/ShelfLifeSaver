@@ -3,13 +3,17 @@ package com.partaloski.family.handler;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.partaloski.common.model.request.FunctionRequest;
+import com.partaloski.common.exception.*;
+import com.partaloski.common.model.function.FunctionRequest;
+import com.partaloski.common.model.function.FunctionResponse;
+import com.partaloski.common.utils.mapper.FunctionResponseMapper;
 import com.partaloski.family.model.FamilyRequestModel;
 import com.partaloski.family.service.FamilyService;
 import io.quarkus.amazon.lambda.runtime.FunctionError;
 import io.quarkus.funqy.Funq;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -32,7 +36,7 @@ public class FamilyFunction{
     ObjectMapper objectMapper;
 
     @Funq("familyFunction")
-    public Object handleRequest(FunctionRequest request) throws JsonProcessingException {
+    public FunctionResponse handleRequest(FunctionRequest request) throws JsonProcessingException {
         String httpMethod = request.getHttpMethod();
         String path = request.getPath();
         String token =
@@ -44,7 +48,8 @@ public class FamilyFunction{
                 case FAMILIES:
                     switch (httpMethod){
                         case GET_METHOD:
-                            return familyService.getUserFamily(request.getHeaders().getAuthorization());
+                            var listResponse = familyService.getUserFamily(request.getHeaders().getAuthorization());
+                            return FunctionResponseMapper.ok(listResponse);
                         case POST_METHOD:
                             FamilyRequestModel familyRequestModel =
                                     FamilyRequestModel.builder()
@@ -53,27 +58,32 @@ public class FamilyFunction{
                                                     : null)
                                             .build();
 
-                            return familyService.createFamily(familyRequestModel, token);
+                            var creationResponse = familyService.createFamily(familyRequestModel, token);
+                            return FunctionResponseMapper.created(creationResponse);
                         case PUT_METHOD:
                             String code = body.hasNonNull(FAMILY_CODE_PARAM)
                                     ? body.get(FAMILY_CODE_PARAM).asText()
                                     : null;
 
                             familyService.addUserToFamily(token, code);
-                            return OK;
+                            return FunctionResponseMapper.ok(OK);
                         case DELETE_METHOD:
                             familyService.clearUserFamily(token);
-                            return OK;
+                            return FunctionResponseMapper.deleted(OK);
                         default:
-                            throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }
                 default:
-                    throw new IllegalStateException(ILLEGAL_REQUEST_NOT_IMPLEMENTED);
+                    throw new NotImplementedException(ILLEGAL_REQUEST_NOT_IMPLEMENTED);
             }
+        }
+        catch (NotFoundException | NotValidException | NotImplementedException ex){
+            logger.error(ex.getMessage());
+            return FunctionResponseMapper.error(ex);
         }
         catch (Exception e){
             logger.error(e.getMessage());
-            throw new RuntimeException(e.getMessage(), e);
+            return FunctionResponseMapper.serverError(e);
         }
     }
 }

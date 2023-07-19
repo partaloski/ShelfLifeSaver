@@ -13,7 +13,12 @@ import static java.util.Objects.isNull;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.partaloski.common.exception.AlreadyExistsException;
+import com.partaloski.common.exception.BadRequestException;
+import com.partaloski.common.exception.NotImplementedException;
 import com.partaloski.common.exception.NotValidException;
+import com.partaloski.common.model.function.FunctionResponse;
+import com.partaloski.common.utils.mapper.FunctionResponseMapper;
 import com.partaloski.manufacturer.model.ManufacturerRequestModel;
 import com.partaloski.manufacturer.model.ManufacturerSearchFunctionRequest;
 import com.partaloski.manufacturer.service.ManufacturerService;
@@ -24,6 +29,7 @@ import io.quarkus.funqy.Funq;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.inject.Inject;
 
+import jakarta.ws.rs.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,7 +42,7 @@ public class ManufacturerFunction {
     private static final Logger logger = LoggerFactory.getLogger(ManufacturerFunction.class);
 
     @Funq("manufacturerFunction")
-    public Object handleRequest(ManufacturerSearchFunctionRequest request)
+    public FunctionResponse handleRequest(ManufacturerSearchFunctionRequest request)
             throws JsonProcessingException, NotValidException {
         String httpMethod = request.getHttpMethod();
         String path = request.getPath();
@@ -48,8 +54,10 @@ public class ManufacturerFunction {
                 case MANUFACTURERS:
                     switch (httpMethod) {
                         case GET_METHOD:
-                            return manufacturerService.getAll(
+                            var listResponse = manufacturerService.getAll(
                                     request.getQueryParams().getSearchParam());
+
+                            return FunctionResponseMapper.ok(listResponse);
                         case POST_METHOD:
                             var manufacturerRequestModel =
                                     ManufacturerRequestModel.builder()
@@ -61,16 +69,21 @@ public class ManufacturerFunction {
                                             .build();
 
                             manufacturerService.addManufacturer(manufacturerRequestModel);
-                            return OK;
+                            return FunctionResponseMapper.ok(OK);
                         default:
-                            throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }
                 default:
-                    throw new IllegalStateException(ILLEGAL_REQUEST_NOT_IMPLEMENTED);
+                    throw new NotImplementedException(ILLEGAL_REQUEST_NOT_IMPLEMENTED);
             }
-        } catch (Exception e) {
+        }
+        catch (NotFoundException | NotValidException | NotImplementedException ex){
+            logger.error(ex.getMessage());
+            return FunctionResponseMapper.error(ex);
+        }
+        catch (Exception e) {
             logger.error(e.getMessage());
-            throw new RuntimeException(e.getMessage(), e);
+            return FunctionResponseMapper.serverError(e);
         }
     }
 }

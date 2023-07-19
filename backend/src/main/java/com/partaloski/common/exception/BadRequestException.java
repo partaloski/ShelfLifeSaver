@@ -1,6 +1,6 @@
 package com.partaloski.common.exception;
 
-import software.amazon.awssdk.http.HttpStatusCode;
+import com.partaloski.common.model.common.HttpStatus;
 
 public class BadRequestException extends Exception implements BaseException{
     public BadRequestException(String message) {
@@ -12,7 +12,7 @@ public class BadRequestException extends Exception implements BaseException{
     }
 
     @Override
-    public int getResultCode() {
-        return HttpStatusCode.BAD_REQUEST;
+    public HttpStatus getResultCode() {
+        return HttpStatus.BAD_REQUEST;
     }
 }

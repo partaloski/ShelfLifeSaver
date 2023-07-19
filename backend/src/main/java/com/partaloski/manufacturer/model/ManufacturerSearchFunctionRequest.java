@@ -1,7 +1,7 @@
 package com.partaloski.manufacturer.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.partaloski.common.model.request.FunctionRequest;
+import com.partaloski.common.model.function.FunctionRequest;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -1,5 +1,7 @@
 package com.partaloski.common.exception;
 
+import com.partaloski.common.model.common.HttpStatus;
+
 public interface BaseException {
-    int getResultCode();
+    HttpStatus getResultCode();
 }

@@ -12,7 +12,13 @@ import static java.util.Objects.isNull;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.partaloski.common.model.request.FunctionRequest;
+import com.partaloski.common.exception.AlreadyExistsException;
+import com.partaloski.common.exception.BadRequestException;
+import com.partaloski.common.exception.NotImplementedException;
+import com.partaloski.common.exception.NotValidException;
+import com.partaloski.common.model.function.FunctionRequest;
+import com.partaloski.common.model.function.FunctionResponse;
+import com.partaloski.common.utils.mapper.FunctionResponseMapper;
 import com.partaloski.user.model.user.UserRegistrationModel;
 import com.partaloski.user.service.UserService;
 import com.partaloski.common.utils.helper.ParameterHelper;
@@ -23,6 +29,7 @@ import io.quarkus.funqy.Funq;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 import jakarta.inject.Inject;
 
+import jakarta.ws.rs.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,7 +41,7 @@ public class UserManagementFunction {
     private static final Logger logger = LoggerFactory.getLogger(UserManagementFunction.class);
 
     @Funq("userManagementFunction")
-    public Object authorizeUser(FunctionRequest request)
+    public FunctionResponse authorizeUser(FunctionRequest request)
             throws JsonProcessingException {
         try {
             String httpMethod = request.getHttpMethod();
@@ -47,9 +54,11 @@ public class UserManagementFunction {
                 case USER_DATA_PATH:
                     switch (httpMethod) {
                         case GET_METHOD:
-                            return userService.getUserDetails(token);
+                            var userData = userService.getUserDetails(token);
+
+                            return FunctionResponseMapper.ok(userData);
                         default:
-                            throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }
                 case LOGIN_PATH:
                     switch (httpMethod) {
@@ -61,9 +70,11 @@ public class UserManagementFunction {
                                     ParameterHelper.getParameterAsString(
                                             body, AUTH_LOGIN_PASSWORD_PARAM);
 
-                            return userService.login(user, password);
+                            var loginResult = userService.login(user, password);
+
+                            return FunctionResponseMapper.ok(loginResult);
                         default:
-                            throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }
                 case REFRESH_TOKEN_PATH:
                     switch (httpMethod) {
@@ -72,9 +83,11 @@ public class UserManagementFunction {
                                     ParameterHelper.getParameterAsString(
                                             body, AUTH_REFRESH_TOKEN_PARAM);
 
-                            return userService.refreshToken(refreshToken);
+                            var refreshResult = userService.refreshToken(refreshToken);
+
+                            return FunctionResponseMapper.ok(refreshResult);
                         default:
-                            throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }
                 case REGISTER_PATH:
                     switch (httpMethod) {
@@ -98,16 +111,24 @@ public class UserManagementFunction {
                                                             body, USER_REGISTRATION_PASSWORD))
                                             .build();
 
-                            return userService.register(registrationModel);
+                            var userRegistrationId = userService.register(registrationModel);
+
+                            return FunctionResponseMapper.ok(userRegistrationId);
                         default:
-                            throw new IllegalStateException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }
                 default:
-                    throw new IllegalStateException(ILLEGAL_REQUEST_NOT_IMPLEMENTED);
+                    throw new NotImplementedException(ILLEGAL_REQUEST_NOT_IMPLEMENTED);
             }
-        } catch (Exception e) {
+        }
+        catch (NotFoundException | NotValidException | NotImplementedException | AlreadyExistsException |
+               BadRequestException ex){
+            logger.error(ex.getMessage());
+            return FunctionResponseMapper.error(ex);
+        }
+        catch (Exception e) {
             logger.error(e.getMessage());
-            throw new RuntimeException(e.getMessage(), e);
+            return FunctionResponseMapper.serverError(e);
         }
     }
 }
