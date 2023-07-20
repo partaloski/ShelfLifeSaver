@@ -18,12 +18,12 @@ import java.util.UUID;
 
 import static com.partaloski.common.utils.common.LoggerStringsContainer.*;
 
-@Data
 @Entity
 @Table(name = "users")
-@Builder
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 @RegisterForReflection(targets = {UUID[].class})
 public class User extends PanacheEntityBase {
     @Id UUID id;
@@ -83,16 +83,14 @@ public class User extends PanacheEntityBase {
                 User.builder()
                         .id(UUID.randomUUID())
                         .firstName(userRegistrationModel.getFirstName())
-                        .lastName(userRegistrationModel.getFirstName())
+                        .lastName(userRegistrationModel.getLastName())
                         .username(userRegistrationModel.getUsername())
                         .email(userRegistrationModel.getEmail())
                         .password(encryptedPassword)
                         .family(null)
                         .isDisabled(false)
                         .build();
-        logger.info(USER_ENTITY_CREATED_OBJECT);
 
-        logger.info(USER_ENTITY_PERSISTING);
         user.persist();
         logger.info(USER_ENTITY_PERSISTED_SUCCESSFULLY);
 

@@ -24,9 +24,7 @@ public class LoggerStringsContainer {
 
     //User
     public static final String USER_ENTITY_ENCRYPTING_PASSWORD = "Encrypting User's password";
-    public static final String USER_ENTITY_CREATED_OBJECT = "Created User object";
-    public static final String USER_ENTITY_PERSISTING = "Persisting User object";
-    public static final String USER_ENTITY_PERSISTED_SUCCESSFULLY = "Persisted User object!";
+    public static final String USER_ENTITY_PERSISTED_SUCCESSFULLY = "Saved User new user!";
 
     //FunctionResponseMapper
     public static final String RESPONSE_JSON_FAILED = "Failed to convert Object body to JSON error:{{}}";

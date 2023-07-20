@@ -15,9 +15,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-@Data
 @Entity
 @Table(name="manufacturers")
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

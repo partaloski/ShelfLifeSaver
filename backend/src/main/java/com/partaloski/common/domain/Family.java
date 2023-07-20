@@ -14,9 +14,9 @@ import java.util.*;
 
 import static com.partaloski.common.utils.common.Constants.FAMILY_CODE_LENGTH;
 
-@Data
 @Entity
 @Table(name="families")
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
