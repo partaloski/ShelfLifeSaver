@@ -1,12 +1,15 @@
 package com.partaloski.common.domain;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
+import io.quarkus.panache.common.Parameters;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Entity
@@ -19,6 +22,8 @@ public class Product extends PanacheEntityBase {
     @Id
     UUID id;
 
+    String barcode;
+
     String name;
 
     String description;
@@ -26,7 +31,25 @@ public class Product extends PanacheEntityBase {
     @Column(name="image_url")
     String imageUrl;
 
+    @JoinColumn(name="created_by")
+    @ManyToOne
+    User createdBy;
+
     @ManyToOne
     @JoinColumn(name="manufacturer_id")
     Manufacturer manufacturer;
+
+    public static Optional<Product> findById(UUID id){
+        return findByIdOptional(id);
+    }
+
+    public static Optional<Product> findByBarcode(String barcode){
+        return find("barcode", barcode).singleResultOptional();
+    }
+
+    public static List<Product> findAllByNameLike(String name){
+        String nameLike = String.format("%%%s%%", name);
+
+        return list("select * from Product p where p.name ilike :name", Parameters.with("name", nameLike));
+    }
 }

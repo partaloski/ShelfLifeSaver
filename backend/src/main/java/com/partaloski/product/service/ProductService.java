@@ -1,0 +1,24 @@
+package com.partaloski.product.service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.partaloski.common.domain.Product;
+import com.partaloski.common.exception.NotFoundException;
+import com.partaloski.common.model.common.FilterStatus;
+import com.partaloski.product.model.*;
+
+import java.util.List;
+import java.util.UUID;
+
+public interface ProductService {
+    Product findById(UUID id) throws NotFoundException;
+    ProductModel findModelById(UUID id) throws NotFoundException;
+    List<ProductModel> findAllByNameLike(String query);
+    List<ProductExpiryModel> getExpireItemsForUser(String token, FilterStatus filterStatus) throws NotFoundException, JsonProcessingException;
+    List<ProductWishlistItemModel> getWishlistItemsForUser(String token, FilterStatus filterStatus) throws NotFoundException, JsonProcessingException;
+    ProductModel findByBarcode(String barcode) throws NotFoundException;
+    UUID insertProduct(String token, ProductRequestModel productRequestModel) throws NotFoundException, JsonProcessingException;
+    UUID addProductExpiry(String token, ProductExpiryRequestModel productExpiryRequestModel) throws NotFoundException, JsonProcessingException;
+    void removeProductExpiry(String token, UUID id) throws NotFoundException, JsonProcessingException;
+    UUID addProductToWishlist(String token, ProductWishlistRequestModel productWishlistRequestModel) throws NotFoundException, JsonProcessingException;
+    void removeProductFromWishlist(String token, UUID id) throws NotFoundException, JsonProcessingException;
+}

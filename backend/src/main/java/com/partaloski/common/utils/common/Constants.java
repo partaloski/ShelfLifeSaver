@@ -15,8 +15,7 @@ public class Constants {
     public static final int METHOD_HTTP_REQUEST_VALUE = 2;
     public static final int METHOD_RESOURCE_PATH = 5;
     public static final int METHOD_ENDPOINT_URL = 1;
-    public static final int METHOD_RESOURCE_ENDPOINT_VALUE = 1;
-    public static final int FAMILY_CODE_LENGTH = 6;
+    public static final int FAMILY_CODE_LENGTH = 10;
     public static final String AWS_SECRET_ACCESS_KEY = "AWS_SECRET_ACCESS_KEY";
     public static final String AWS_ACCESS_KEY_ID = "AWS_ACCESS_KEY_ID";
     public static final String AWS_SESSION_TOKEN = "AWS_SESSION_TOKEN";

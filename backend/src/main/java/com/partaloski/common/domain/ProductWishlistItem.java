@@ -39,6 +39,10 @@ public class ProductWishlistItem extends PanacheEntityBase {
     @JoinColumn(name="product_id")
     Product product;
 
+    @Enumerated(EnumType.STRING)
+    FilterStatus status;
+
+
     private static List<ProductWishlistItem> findAllForUser(User user){
         return find(
                 "select pw"
@@ -49,10 +53,12 @@ public class ProductWishlistItem extends PanacheEntityBase {
         ).list();
     }
 
-    public static List<ProductWishlistItem> findAllForUserAndFamily(User user){
+    public static List<ProductWishlistItem> findAllForUserAndFamily(User user, FilterStatus filterStatus){
         if(isNull(user.getFamily())){
             return findAllForUser(user);
         }
+
+        String filter = "and pw.status " + (FilterStatus.ACTIVE.equals(filterStatus) ? "= 'ACTIVE'" : "= 'DELETED'");
 
         return find(
                 "select pw"
@@ -60,7 +66,8 @@ public class ProductWishlistItem extends PanacheEntityBase {
                         + "left join Family f on f.id = u.family_id"
                         + "left join User fm on fm.family_id = f.id and fm.id != u.id"
                         + "left join ProductWishlistItem pw on pw.user_id = u.id or pw.user_id = fm.id"
-                        + "where u.id = :id",
+                        + "where u.id = :id"
+                        + (FilterStatus.ALL.equals(filterStatus) ? "" : filter),
                 Parameters.with(":id", user.getId())
         ).list();
     }

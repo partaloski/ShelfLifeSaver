@@ -57,7 +57,7 @@ public class ProductExpiry extends PanacheEntityBase {
             return findAllForUser(user, status);
         }
 
-        String filter = "pe.expiry_date " + (FilterStatus.ACTIVE.equals(status) ? ">=" : "<") + " current_date()" ;
+        String filter = "and pe.expiry_date " + (FilterStatus.ACTIVE.equals(status) ? ">=" : "<") + " current_date()" ;
 
         return find(
                         "select pe"
