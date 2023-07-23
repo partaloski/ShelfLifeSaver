@@ -48,16 +48,17 @@ public class ProductExpiry extends PanacheEntityBase {
 
     private static List<ProductExpiry> findAllForUser(User user, FilterStatus status) {
         String filter =
-                "and pe.expiry_date "
+                "\nand pe.expiry_date "
                         + (FilterStatus.ACTIVE.equals(status) ? ">=" : "<")
                         + " current_date()";
 
         return find(
-                        "select pe"
-                                + "from ProductExpiry pe"
-                                + "left join User u on u.id = pe.user_id"
-                                + "where u.id = :id"
-                                + (FilterStatus.ALL.equals(status) ? "" : filter),
+                        """
+                                select pe
+                                from ProductExpiry pe
+                                left join User u on u.id = pe.user_id
+                                where u.id = :id
+                            """ + (FilterStatus.ALL.equals(status) ? "" : filter),
                         Parameters.with(":id", user.getId()))
                 .list();
     }
@@ -68,18 +69,19 @@ public class ProductExpiry extends PanacheEntityBase {
         }
 
         String filter =
-                "and pe.expiry_date "
+                "\nand pe.expiry_date "
                         + (FilterStatus.ACTIVE.equals(status) ? ">=" : "<")
                         + " current_date()";
 
         return find(
-                        "select pe"
-                                + "from User u"
-                                + "left join Family f on f.id = u.family_id"
-                                + "left join User fm on fm.family_id = f.id and fm.id != u.id"
-                                + "left join ProductExpiry pe on pe.user_id = u.id or pe.user_id = fm.id"
-                                + "where u.id = :id"
-                                + (FilterStatus.ALL.equals(status) ? "" : filter),
+                        """
+                                select pe
+                                from User u
+                                left join Family f on f.id = u.family_id
+                                left join User fm on fm.family_id = f.id and fm.id != u.id
+                                left join ProductExpiry pe on pe.user_id = u.id or pe.user_id = fm.id
+                                where u.id = :id
+                            """ + (FilterStatus.ALL.equals(status) ? "" : filter),
                         Parameters.with(":id", user.getId()))
                 .list();
     }

@@ -37,6 +37,6 @@ public interface ProductService {
     UUID addProductToWishlist(String token, ProductWishlistRequestModel productWishlistRequestModel)
             throws NotFoundException, JsonProcessingException, NotValidException;
 
-    void removeProductFromWishlist(String token, UUID id)
+    void markProductAsRemovedFromWishlist(String token, UUID id)
             throws NotFoundException, JsonProcessingException, NotValidException;
 }

@@ -152,7 +152,7 @@ public class ProductFunction {
                         case HttpMethods.DELETE_METHOD -> {
                             var id = UUID.fromString(body.get(PRODUCTS_WISHLIST_ID_PARAM).asText());
 
-                            productService.removeProductFromWishlist(token, id);
+                            productService.markProductAsRemovedFromWishlist(token, id);
 
                             return FunctionResponseMapper.deleted(id);
                         }
