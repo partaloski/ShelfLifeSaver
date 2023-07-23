@@ -111,16 +111,9 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void removeProductExpiry(String token, UUID id)
             throws NotFoundException, JsonProcessingException, NotValidException {
-        var familyUsers = userService.findUsersForUserFamily(token);
-
         var expiry = findExpiryById(id);
 
-        var doesUserHavePermission =
-                familyUsers.stream().anyMatch(u -> u.getId().equals(expiry.getUser().getId()));
-
-        if (doesUserHavePermission) {
-            throw new NotValidException(NOT_VALID_PRODUCT_EXPIRY_NOT_USER_S);
-        }
+        checkIfUserHasPermissionForProductExpiryOrWishlistItem(token, expiry.getUser().getId());
 
         expiry.delete();
     }
@@ -140,19 +133,27 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void removeProductFromWishlist(String token, UUID id)
             throws NotFoundException, JsonProcessingException, NotValidException {
-        var familyUsers = userService.findUsersForUserFamily(token);
 
         var wishlistItem = findWishlistItemById(id);
 
+        checkIfUserHasPermissionForProductExpiryOrWishlistItem(token, wishlistItem.getUser().getId());
+
+        wishlistItem.delete();
+    }
+
+    private void checkIfUserHasPermissionForProductExpiryOrWishlistItem(
+            String token, UUID itemUserId)
+            throws NotFoundException, JsonProcessingException, NotValidException {
+        var familyUsers = userService.findUsersForUserFamily(token);
+
         var doesUserHavePermission =
                 familyUsers.stream()
-                        .anyMatch(u -> u.getId().equals(wishlistItem.getUser().getId()));
+                        .anyMatch(u -> u.getId().equals(itemUserId));
 
         if (doesUserHavePermission) {
             throw new NotValidException(NOT_VALID_PRODUCT_WISHLIST_ITEM_NOT_USER_S);
         }
 
-        wishlistItem.delete();
     }
 
     private ProductExpiry findExpiryById(UUID id) throws NotFoundException {
