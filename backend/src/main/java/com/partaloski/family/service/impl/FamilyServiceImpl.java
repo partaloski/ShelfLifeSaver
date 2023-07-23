@@ -68,9 +68,14 @@ public class FamilyServiceImpl implements FamilyService {
     @Override
     public void clearUserFamily(String token) throws NotFoundException, JsonProcessingException {
         var user = userService.findUserByToken(token);
+        var familiesWithToken = userService.findUsersForUserFamily(token);
 
         user.setFamily(null);
         user.persist();
+
+        if(familiesWithToken.size() > 1){
+            user.getFamily().delete();
+        }
     }
 
     private Family findById(UUID id) throws NotFoundException {
