@@ -51,4 +51,6 @@ public class CommonExceptionConstants {
                     + "must contain at least 6 characters and up to 30 characters. All the characters must be small letters "
                     + "(a-z), numbers (0-9) or symbols ( . _ - )";
     public static final String NOT_VALID_USER_EMAIL = "The email that you provided is not valid!";
+
+    public static final String NOT_FOUND_PARAMETER = "The parameter with name \"%s\" does not exist in query params!";
 }

@@ -8,6 +8,7 @@ import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.model.common.FilterStatus;
 import com.partaloski.common.model.common.HttpMethods;
 import com.partaloski.common.model.function.FunctionResponse;
+import com.partaloski.common.utils.helper.ParameterHelper;
 import com.partaloski.common.utils.mapper.FunctionResponseMapper;
 import com.partaloski.product.model.ProductExpiryRequestModel;
 import com.partaloski.product.model.ProductRequestModel;
@@ -53,7 +54,7 @@ public class ProductFunction {
                 case PRODUCTS_PATH -> {
                     switch(method){
                         case HttpMethods.GET_METHOD -> {
-                            var searchParam = request.getQueryStringParameters().getOrDefault(PRODUCT_NAME_SEARCH_PARAM, EMPTY_STRING);
+                            var searchParam = ParameterHelper.getNullableQueryParameter(request.getQueryStringParameters(), PRODUCT_NAME_SEARCH_PARAM);
 
                             return FunctionResponseMapper.ok(productService.findAllByNameLike(searchParam));
                         }
@@ -61,8 +62,12 @@ public class ProductFunction {
                             var productRequestModel = ProductRequestModel.builder()
                                     .barcode(body.get(PRODUCTS_ADD_BARCODE_PARAM).asText())
                                     .name(body.get(PRODUCTS_ADD_NAME_PARAM).asText())
-                                    .description(body.hasNonNull(PRODUCTS_ADD_DESCRIPTION_PARAM) ? body.get(PRODUCTS_ADD_DESCRIPTION_PARAM).asText() : null)
-                                    .imageUrl(body.hasNonNull(PRODUCTS_ADD_IMAGE_URL_PARAM) ? body.get(PRODUCTS_ADD_IMAGE_URL_PARAM).asText() : PRODUCT_PLACEHOLDER_THUMBNAIL_URL)
+                                    .description(body.hasNonNull(PRODUCTS_ADD_DESCRIPTION_PARAM)
+                                            ? body.get(PRODUCTS_ADD_DESCRIPTION_PARAM).asText()
+                                            : null)
+                                    .imageUrl(body.hasNonNull(PRODUCTS_ADD_IMAGE_URL_PARAM)
+                                            ? body.get(PRODUCTS_ADD_IMAGE_URL_PARAM).asText()
+                                            : PRODUCT_PLACEHOLDER_THUMBNAIL_URL)
                                     .manufacturerId(UUID.fromString(body.get(PRODUCTS_ADD_MANUFACTURER_ID_PARAM).asText()))
                                     .build();
 
@@ -90,7 +95,12 @@ public class ProductFunction {
                 case PRODUCTS_EXPIRIES_PATH -> {
                     switch(method){
                         case HttpMethods.GET_METHOD -> {
-                            var filterStatus = request.getQueryStringParameters().getOrDefault(PRODUCTS_FILTER_STATUS, FilterStatus.ACTIVE.name());
+                            var filterStatus = ParameterHelper
+                                    .getNullableQueryParameterOrDefault(
+                                            request.getQueryStringParameters(),
+                                            PRODUCTS_FILTER_STATUS,
+                                            FilterStatus.ACTIVE.name()
+                                    );
 
                             return FunctionResponseMapper.ok(productService.getExpireItemsForUser(token, FilterStatus.valueOf(filterStatus)));
                         }
@@ -120,7 +130,12 @@ public class ProductFunction {
                 case PRODUCTS_WISHLIST_PATH -> {
                     switch(method){
                         case HttpMethods.GET_METHOD -> {
-                            var filterStatus = request.getQueryStringParameters().getOrDefault(PRODUCTS_FILTER_STATUS, FilterStatus.ACTIVE.name());
+                            var filterStatus = ParameterHelper
+                                    .getNullableQueryParameterOrDefault(
+                                            request.getQueryStringParameters(),
+                                            PRODUCTS_FILTER_STATUS,
+                                            FilterStatus.ACTIVE.name()
+                                    );
 
                             return FunctionResponseMapper.ok(productService.getWishlistItemsForUser(token, FilterStatus.valueOf(filterStatus)));
                         }

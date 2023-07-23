@@ -1,11 +1,16 @@
 package com.partaloski.common.utils.helper;
 
-import static com.partaloski.common.utils.common.CommonExceptionConstants.BAD_REQUEST_PARAM_NOT_FOUND;
-import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION;
+import static com.partaloski.common.utils.common.CommonExceptionConstants.*;
 import static com.partaloski.common.utils.common.ParameterConstants.PATH_PARAM;
+import static io.netty.util.internal.StringUtil.EMPTY_STRING;
+import static java.util.Objects.isNull;
 
+import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.partaloski.common.exception.BadRequestException;
+import com.partaloski.common.exception.NotFoundException;
+
+import java.util.Map;
 
 public class ParameterHelper {
     private ParameterHelper() {
@@ -49,5 +54,29 @@ public class ParameterHelper {
     public static String getPathParameterWithoutQuery(JsonNode jsonNode)
             throws BadRequestException {
         return getParameterAsString(jsonNode, PATH_PARAM);
+    }
+
+    public static String getNullableQueryParameter(Map<String, String> request, String name) throws NotFoundException {
+        return getQueryParameter(request, name, true);
+    }
+    public static String getNullableQueryParameterOrDefault(Map<String, String> request, String name, String defaultValue) throws NotFoundException {
+        var value = getQueryParameter(request, name, true);
+
+        return value.equals(EMPTY_STRING) ? defaultValue : value;
+    }
+    public static String getRequiredQueryParameter(Map<String, String> request, String name) throws NotFoundException {
+        return getQueryParameter(request, name, false);
+    }
+
+    private static String getQueryParameter(Map<String, String> request, String name, boolean isNullable) throws NotFoundException {
+        if(!isNullable && (isNull(request) || !request.containsKey(name))){
+            throw new NotFoundException(String.format(NOT_FOUND_PARAMETER, name));
+        }
+
+        if(isNull(request) || !request.containsKey(name)){
+            return EMPTY_STRING;
+        }
+
+        return request.get(name);
     }
 }
