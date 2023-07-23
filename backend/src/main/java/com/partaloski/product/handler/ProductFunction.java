@@ -152,11 +152,11 @@ public class ProductFunction {
             }
         }
         catch (NotFoundException | NotValidException | NotImplementedException ex){
-            logger.error(ex.getMessage());
+            logger.error(ex.getMessage(), ex);
             return FunctionResponseMapper.error(ex);
         }
         catch (Exception e) {
-            logger.error(e.getMessage());
+            logger.error(e.getMessage(), e);
             return FunctionResponseMapper.serverError(e);
         }
     }

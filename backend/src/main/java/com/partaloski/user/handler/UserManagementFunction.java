@@ -40,7 +40,7 @@ public class UserManagementFunction {
         try {
             String httpMethod = request.getHttpMethod();
             String path = request.getPath();
-            String token = request.getHeaders().get(AUTH_HEADER);
+            String token = request.getHeaders().getOrDefault(AUTH_HEADER, null);
             JsonNode body =
                     !isNull(request.getBody()) ? objectMapper.readTree(request.getBody()) : null;
 
@@ -119,10 +119,10 @@ public class UserManagementFunction {
                  | NotImplementedException
                  | AlreadyExistsException
                  | BadRequestException ex) {
-            logger.error(ex.getMessage());
+            logger.error(ex.getMessage(), ex);
             return FunctionResponseMapper.error(ex);
         } catch (Exception e) {
-            logger.error(e.getMessage());
+            logger.error(e.getMessage(), e);
             return FunctionResponseMapper.serverError(e);
         }
     }
