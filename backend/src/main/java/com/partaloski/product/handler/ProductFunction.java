@@ -29,6 +29,7 @@ import static com.partaloski.common.utils.common.Constants.PRODUCT_PLACEHOLDER_T
 import static com.partaloski.product.utils.constants.Constants.*;
 import static com.partaloski.product.utils.constants.ParameterConstants.*;
 import static io.netty.util.internal.StringUtil.EMPTY_STRING;
+import static java.util.Objects.isNull;
 
 @RegisterForReflection(targets = {FunctionError.class})
 public class ProductFunction {
@@ -44,7 +45,7 @@ public class ProductFunction {
     public FunctionResponse handleRequest(APIGatewayProxyRequestEvent request){
         try{
             var token = request.getHeaders().get(AUTHORIZATION_HEADER);
-            var body = objectMapper.readTree(request.getBody());
+            var body = !isNull(request.getBody()) ? objectMapper.readTree(request.getBody()) : null;
             var path = request.getPath();
             var method = request.getHttpMethod();
 
