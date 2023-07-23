@@ -12,10 +12,7 @@ import static java.util.Objects.isNull;
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.partaloski.common.exception.AlreadyExistsException;
-import com.partaloski.common.exception.BadRequestException;
-import com.partaloski.common.exception.NotImplementedException;
-import com.partaloski.common.exception.NotValidException;
+import com.partaloski.common.exception.*;
 import com.partaloski.common.model.function.FunctionResponse;
 import com.partaloski.common.utils.helper.ParameterHelper;
 import com.partaloski.common.utils.mapper.FunctionResponseMapper;
@@ -27,7 +24,6 @@ import io.quarkus.funqy.Funq;
 import io.quarkus.runtime.annotations.RegisterForReflection;
 
 import jakarta.inject.Inject;
-import jakarta.ws.rs.NotFoundException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -119,10 +115,10 @@ public class UserManagementFunction {
                     throw new NotImplementedException(ILLEGAL_REQUEST_NOT_IMPLEMENTED);
             }
         } catch (NotFoundException
-                | NotValidException
-                | NotImplementedException
-                | AlreadyExistsException
-                | BadRequestException ex) {
+                 | NotValidException
+                 | NotImplementedException
+                 | AlreadyExistsException
+                 | BadRequestException ex) {
             logger.error(ex.getMessage());
             return FunctionResponseMapper.error(ex);
         } catch (Exception e) {

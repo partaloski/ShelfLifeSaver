@@ -27,9 +27,9 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@RegisterForReflection(targets = {LocalDate[].class, LocalDate.class})
 public class ProductExpiry extends PanacheEntityBase {
-    @Id UUID id;
+    @Id
+    UUID id;
 
     @Column(name = "expiry_date")
     LocalDate expiryDate;
@@ -48,7 +48,7 @@ public class ProductExpiry extends PanacheEntityBase {
 
     private static List<ProductExpiry> findAllForUser(User user, FilterStatus status) {
         String filter =
-                "pe.expiry_date "
+                "and pe.expiry_date "
                         + (FilterStatus.ACTIVE.equals(status) ? ">=" : "<")
                         + " current_date()";
 

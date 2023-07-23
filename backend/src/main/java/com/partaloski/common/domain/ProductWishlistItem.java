@@ -6,7 +6,6 @@ import com.partaloski.common.model.common.FilterStatus;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import io.quarkus.panache.common.Parameters;
-import io.quarkus.runtime.annotations.RegisterForReflection;
 
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
@@ -16,7 +15,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,11 +25,11 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-@RegisterForReflection(targets = {LocalDate[].class, LocalDate.class})
 public class ProductWishlistItem extends PanacheEntityBase {
-    @Id UUID id;
+    @Id
+    UUID id;
 
-    int quantity;
+    Integer quantity;
 
     @ManyToOne
     @JoinColumn(name = "user_id")

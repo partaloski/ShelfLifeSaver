@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.UUID;
 
 public interface ManufacturerService {
-    Manufacturer findById(UUID id);
+    Manufacturer findById(UUID id) throws NotFoundException;
 
     List<ManufacturerModel> getAll(String nameParam);
 

@@ -24,7 +24,8 @@ import java.util.*;
 @AllArgsConstructor
 @Builder
 public class Family extends PanacheEntityBase {
-    @Id UUID id;
+    @Id
+    UUID id;
 
     String name;
     String code;

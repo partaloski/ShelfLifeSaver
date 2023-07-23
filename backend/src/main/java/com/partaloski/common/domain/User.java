@@ -31,7 +31,8 @@ import java.util.UUID;
 @Builder
 @RegisterForReflection(targets = {UUID[].class})
 public class User extends PanacheEntityBase {
-    @Id UUID id;
+    @Id
+    UUID id;
     String username;
     String email;
 

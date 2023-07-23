@@ -23,12 +23,13 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class Manufacturer extends PanacheEntityBase {
-    @Id UUID id;
+    @Id
+    UUID id;
 
     String name;
 
-    @Column(name = "created_by")
     @ManyToOne
+    @JoinColumn(name = "created_by")
     User createdBy;
 
     public static Optional<Manufacturer> findById(UUID id) {
