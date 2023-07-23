@@ -1,12 +1,12 @@
 package com.partaloski.product.handler;
 
+import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partaloski.common.exception.NotFoundException;
 import com.partaloski.common.exception.NotImplementedException;
 import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.model.common.FilterStatus;
 import com.partaloski.common.model.common.HttpMethods;
-import com.partaloski.common.model.function.FunctionRequest;
 import com.partaloski.common.model.function.FunctionResponse;
 import com.partaloski.common.utils.mapper.FunctionResponseMapper;
 import com.partaloski.product.model.ProductExpiryRequestModel;
@@ -41,7 +41,7 @@ public class ProductFunction {
     private static final Logger logger = LoggerFactory.getLogger(ProductFunction.class);
 
     @Funq("productFunction")
-    public FunctionResponse handleRequest(FunctionRequest request){
+    public FunctionResponse handleRequest(APIGatewayProxyRequestEvent request){
         try{
             var token = request.getHeaders().get(AUTHORIZATION_HEADER);
             var body = objectMapper.readTree(request.getBody());
