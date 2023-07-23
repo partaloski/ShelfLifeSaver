@@ -56,10 +56,10 @@ public class Product extends PanacheEntityBase {
     }
 
     public static List<Product> findAllByNameLike(String name) {
-        String nameLike = String.format("%%%s%%", name);
+        String nameLike = String.format("%%%s%%", name.toLowerCase());
 
         return list(
-                "select * from Product p where p.name ilike :name",
+                "select p from Product p where lower(p.name) like :name",
                 Parameters.with("name", nameLike));
     }
 
