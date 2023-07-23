@@ -49,6 +49,9 @@ public class FamilyServiceImpl implements FamilyService {
         var family = Family.createFamily(familyRequestModel);
 
         var user = userService.findUserByToken(token);
+
+        clearUserFamily(token);
+
         user.setFamily(family);
         user.persist();
 
