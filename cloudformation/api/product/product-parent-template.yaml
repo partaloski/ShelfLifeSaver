@@ -1,0 +1,17 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: ShelfLifeSaver Products Management Parent Template
+
+Resources:
+  ProductsApiNestedStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./packaged/packaged-product-apig-template.yaml
+
+  FamiliesApiParameterNestedStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      TemplateURL: ./packaged/packaged-product-params-template.yaml
+      Parameters:
+        ProductsApiRef: !GetAtt ProductsApiNestedStack.Outputs.ProductsApiUrl
+    DependsOn:
+      - ProductsApiNestedStack

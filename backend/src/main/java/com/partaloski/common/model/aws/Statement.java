@@ -10,11 +10,13 @@ public class Statement {
 
     private List<String> resourceList;
 
-    public Statement() {
+    public Statement() {}
 
-    }
-
-    public Statement(String effect, String action, List<String> resourceList, Map<String, Map<String, Object>> condition) {
+    public Statement(
+            String effect,
+            String action,
+            List<String> resourceList,
+            Map<String, Map<String, Object>> condition) {
         this.effect = effect;
         this.action = action;
         this.resourceList = resourceList;

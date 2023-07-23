@@ -1,40 +1,39 @@
 package com.partaloski.common.service.impl;
 
+import static com.partaloski.common.utils.common.CommonExceptionConstants.BAD_REQUEST_TOKEN_NOT_VALID;
+import static com.partaloski.common.utils.common.Constants.ACCESS_TOKEN_VALID_FOR_MILLISECONDS;
+import static com.partaloski.common.utils.common.Constants.REFRESH_TOKEN_VALID_FOR_MILLISECONDS;
+import static com.partaloski.common.utils.common.LoggerStringsContainer.*;
+
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.partaloski.common.exception.BadRequestException;
 import com.partaloski.auth.model.auth.TokenResponseContext;
+import com.partaloski.common.exception.BadRequestException;
 import com.partaloski.common.model.security.JwtAlgorithms;
 import com.partaloski.common.model.security.JwtVerifiers;
 import com.partaloski.common.model.user.UserDetailsModel;
 import com.partaloski.common.service.JwtService;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Default;
 import jakarta.inject.Inject;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Date;
 
-import static com.partaloski.common.utils.common.Constants.ACCESS_TOKEN_VALID_FOR_MILLISECONDS;
-import static com.partaloski.common.utils.common.Constants.REFRESH_TOKEN_VALID_FOR_MILLISECONDS;
-import static com.partaloski.common.utils.common.CommonExceptionConstants.BAD_REQUEST_TOKEN_NOT_VALID;
-import static com.partaloski.common.utils.common.LoggerStringsContainer.*;
-
 @Default
 @ApplicationScoped
 public class JwtServiceImpl implements JwtService {
     private static final Logger logger = LoggerFactory.getLogger(JwtServiceImpl.class);
-    @Inject
-    JwtVerifiers jwtVerifiers;
+    @Inject JwtVerifiers jwtVerifiers;
 
-    @Inject
-    JwtAlgorithms jwtAlgorithms;
+    @Inject JwtAlgorithms jwtAlgorithms;
 
-    @Inject
-    ObjectMapper objectMapper;
+    @Inject ObjectMapper objectMapper;
 
     @Override
     public void validateAccessToken(String token) throws BadRequestException {
@@ -65,16 +64,25 @@ public class JwtServiceImpl implements JwtService {
     }
 
     @Override
-    public TokenResponseContext generateTokens(UserDetailsModel userDetails) throws JsonProcessingException {
-        var accessToken= JWT.create()
-                .withSubject(objectMapper.writeValueAsString(userDetails))
-                .withExpiresAt(new Date(System.currentTimeMillis() + ACCESS_TOKEN_VALID_FOR_MILLISECONDS))
-                .sign(jwtAlgorithms.getAccessTokenAlgorithm());
+    public TokenResponseContext generateTokens(UserDetailsModel userDetails)
+            throws JsonProcessingException {
+        var accessToken =
+                JWT.create()
+                        .withSubject(objectMapper.writeValueAsString(userDetails))
+                        .withExpiresAt(
+                                new Date(
+                                        System.currentTimeMillis()
+                                                + ACCESS_TOKEN_VALID_FOR_MILLISECONDS))
+                        .sign(jwtAlgorithms.getAccessTokenAlgorithm());
 
-        var refreshToken= JWT.create()
-                .withSubject(objectMapper.writeValueAsString(userDetails))
-                .withExpiresAt(new Date(System.currentTimeMillis() + REFRESH_TOKEN_VALID_FOR_MILLISECONDS))
-                .sign(jwtAlgorithms.getRefreshTokenAlgorithm());
+        var refreshToken =
+                JWT.create()
+                        .withSubject(objectMapper.writeValueAsString(userDetails))
+                        .withExpiresAt(
+                                new Date(
+                                        System.currentTimeMillis()
+                                                + REFRESH_TOKEN_VALID_FOR_MILLISECONDS))
+                        .sign(jwtAlgorithms.getRefreshTokenAlgorithm());
 
         return new TokenResponseContext(accessToken, refreshToken);
     }

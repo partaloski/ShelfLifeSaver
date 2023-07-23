@@ -1,13 +1,16 @@
 package com.partaloski.common.service.impl;
 
+import static com.partaloski.common.utils.common.CommonExceptionConstants.NOT_FOUND_USER_WITH_ID;
+import static com.partaloski.common.utils.common.Constants.*;
+
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.partaloski.auth.model.auth.TokenAuthContext;
+import com.partaloski.auth.model.auth.TokenResponseContext;
 import com.partaloski.common.domain.User;
 import com.partaloski.common.exception.BadRequestException;
 import com.partaloski.common.exception.NotFoundException;
-import com.partaloski.auth.model.auth.TokenAuthContext;
-import com.partaloski.auth.model.auth.TokenResponseContext;
 import com.partaloski.common.model.aws.AuthPolicy;
 import com.partaloski.common.model.aws.PolicyDocument;
 import com.partaloski.common.model.common.HttpMethods;
@@ -15,30 +18,26 @@ import com.partaloski.common.model.user.UserDetailsModel;
 import com.partaloski.common.service.AuthService;
 import com.partaloski.common.service.JwtService;
 import com.partaloski.user.utils.mapper.UserMapper;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.List;
 
-import static com.partaloski.common.utils.common.Constants.*;
-import static com.partaloski.common.utils.common.CommonExceptionConstants.NOT_FOUND_USER_WITH_ID;
-
 @ApplicationScoped
 public class AuthServiceImpl implements AuthService {
-    @Inject
-    JwtService jwtService;
+    @Inject JwtService jwtService;
 
-    @Inject
-    ObjectMapper objectMapper;
+    @Inject ObjectMapper objectMapper;
 
     private static final Logger logger = LoggerFactory.getLogger(AuthServiceImpl.class);
 
     @Override
-    public AuthPolicy authorize(TokenAuthContext tokenAuthContext)
-            throws JsonProcessingException {
+    public AuthPolicy authorize(TokenAuthContext tokenAuthContext) throws JsonProcessingException {
         String token = tokenAuthContext.authorizationToken();
         String methodArn = tokenAuthContext.methodArn();
         var decodedToken = decodeToken(token);

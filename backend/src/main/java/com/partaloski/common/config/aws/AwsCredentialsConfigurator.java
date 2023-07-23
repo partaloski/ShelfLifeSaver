@@ -1,13 +1,16 @@
 package com.partaloski.common.config.aws;
+
+import static com.partaloski.common.utils.common.Constants.*;
+
+import static java.util.Objects.isNull;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Default;
 import jakarta.enterprise.inject.Produces;
+
 import software.amazon.awssdk.auth.credentials.AwsCredentials;
 import software.amazon.awssdk.auth.credentials.AwsSessionCredentials;
 import software.amazon.awssdk.regions.Region;
-
-import static com.partaloski.common.utils.common.Constants.*;
-import static java.util.Objects.isNull;
 
 @ApplicationScoped
 public class AwsCredentialsConfigurator {
@@ -28,9 +31,10 @@ public class AwsCredentialsConfigurator {
     @Produces
     @Default
     public Region getRegion() {
-        String region = !isNull(System.getenv(AWS_REGION))
-                ? System.getenv(AWS_REGION)
-                : System.getenv(AWS_DEFAULT_REGION);
+        String region =
+                !isNull(System.getenv(AWS_REGION))
+                        ? System.getenv(AWS_REGION)
+                        : System.getenv(AWS_DEFAULT_REGION);
 
         if (isNull(region)) {
             return Region.EU_CENTRAL_1;

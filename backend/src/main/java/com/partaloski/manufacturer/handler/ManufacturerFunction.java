@@ -4,12 +4,17 @@ import static com.partaloski.common.model.common.HttpMethods.GET_METHOD;
 import static com.partaloski.common.model.common.HttpMethods.POST_METHOD;
 import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_METHOD_NOT_IMPLEMENTED;
 import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_REQUEST_NOT_IMPLEMENTED;
+import static com.partaloski.common.utils.common.Constants.AUTHORIZATION_HEADER;
 import static com.partaloski.common.utils.common.Constants.OK;
 import static com.partaloski.manufacturer.utils.constants.MethodConstants.MANUFACTURERS;
 import static com.partaloski.manufacturer.utils.constants.ParameterConstants.MANUFACTURER_NAME_PARAM;
+import static com.partaloski.manufacturer.utils.constants.ParameterConstants.MANUFACTURER_NAME_SEARCH_PARAM;
+
+import static io.netty.util.internal.StringUtil.EMPTY_STRING;
 
 import static java.util.Objects.isNull;
 
+import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partaloski.common.exception.NotImplementedException;
@@ -17,20 +22,19 @@ import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.model.function.FunctionResponse;
 import com.partaloski.common.utils.mapper.FunctionResponseMapper;
 import com.partaloski.manufacturer.model.ManufacturerRequestModel;
-import com.partaloski.manufacturer.model.ManufacturerSearchFunctionRequest;
 import com.partaloski.manufacturer.service.ManufacturerService;
 
 import io.quarkus.amazon.lambda.runtime.FunctionError;
 import io.quarkus.funqy.Funq;
-
 import io.quarkus.runtime.annotations.RegisterForReflection;
-import jakarta.inject.Inject;
 
+import jakarta.inject.Inject;
 import jakarta.ws.rs.NotFoundException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@RegisterForReflection(targets={FunctionError.class})
+@RegisterForReflection(targets = {FunctionError.class})
 public class ManufacturerFunction {
     @Inject ManufacturerService manufacturerService;
 
@@ -39,7 +43,7 @@ public class ManufacturerFunction {
     private static final Logger logger = LoggerFactory.getLogger(ManufacturerFunction.class);
 
     @Funq("manufacturerFunction")
-    public FunctionResponse handleRequest(ManufacturerSearchFunctionRequest request) {
+    public FunctionResponse handleRequest(APIGatewayProxyRequestEvent request) {
         try {
             String httpMethod = request.getHttpMethod();
             String path = request.getPath();
@@ -50,8 +54,12 @@ public class ManufacturerFunction {
                 case MANUFACTURERS:
                     switch (httpMethod) {
                         case GET_METHOD:
-                            var listResponse = manufacturerService.getAll(
-                                    request.getQueryParams().getSearchParam());
+                            var listResponse =
+                                    manufacturerService.getAll(
+                                            request.getQueryStringParameters()
+                                                    .getOrDefault(
+                                                            MANUFACTURER_NAME_SEARCH_PARAM,
+                                                            EMPTY_STRING));
 
                             return FunctionResponseMapper.ok(listResponse);
                         case POST_METHOD:
@@ -64,7 +72,9 @@ public class ManufacturerFunction {
                                                             : null)
                                             .build();
 
-                            manufacturerService.addManufacturer(manufacturerRequestModel);
+                            manufacturerService.addManufacturer(
+                                    request.getHeaders().get(AUTHORIZATION_HEADER),
+                                    manufacturerRequestModel);
                             return FunctionResponseMapper.ok(OK);
                         default:
                             throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
@@ -72,12 +82,10 @@ public class ManufacturerFunction {
                 default:
                     throw new NotImplementedException(ILLEGAL_REQUEST_NOT_IMPLEMENTED);
             }
-        }
-        catch (NotFoundException | NotValidException | NotImplementedException ex){
+        } catch (NotFoundException | NotValidException | NotImplementedException ex) {
             logger.error(ex.getMessage());
             return FunctionResponseMapper.error(ex);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             logger.error(e.getMessage());
             return FunctionResponseMapper.serverError(e);
         }

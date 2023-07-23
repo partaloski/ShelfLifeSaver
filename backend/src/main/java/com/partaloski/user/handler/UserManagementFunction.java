@@ -3,36 +3,36 @@ package com.partaloski.user.handler;
 import static com.partaloski.common.model.common.HttpMethods.GET_METHOD;
 import static com.partaloski.common.model.common.HttpMethods.POST_METHOD;
 import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_METHOD_NOT_IMPLEMENTED;
-
 import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_REQUEST_NOT_IMPLEMENTED;
 import static com.partaloski.common.utils.common.MethodConstants.*;
 import static com.partaloski.common.utils.common.ParameterConstants.*;
+
 import static java.util.Objects.isNull;
 
+import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partaloski.common.exception.AlreadyExistsException;
 import com.partaloski.common.exception.BadRequestException;
 import com.partaloski.common.exception.NotImplementedException;
 import com.partaloski.common.exception.NotValidException;
-import com.partaloski.common.model.function.FunctionRequest;
 import com.partaloski.common.model.function.FunctionResponse;
+import com.partaloski.common.utils.helper.ParameterHelper;
 import com.partaloski.common.utils.mapper.FunctionResponseMapper;
 import com.partaloski.user.model.user.UserRegistrationModel;
 import com.partaloski.user.service.UserService;
-import com.partaloski.common.utils.helper.ParameterHelper;
 
 import io.quarkus.amazon.lambda.runtime.FunctionError;
 import io.quarkus.funqy.Funq;
-
 import io.quarkus.runtime.annotations.RegisterForReflection;
-import jakarta.inject.Inject;
 
+import jakarta.inject.Inject;
 import jakarta.ws.rs.NotFoundException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@RegisterForReflection(targets={FunctionError.class})
+@RegisterForReflection(targets = {FunctionError.class})
 public class UserManagementFunction {
     @Inject UserService userService;
 
@@ -40,13 +40,13 @@ public class UserManagementFunction {
     private static final Logger logger = LoggerFactory.getLogger(UserManagementFunction.class);
 
     @Funq("userManagementFunction")
-    public FunctionResponse authorizeUser(FunctionRequest request) {
+    public FunctionResponse authorizeUser(APIGatewayProxyRequestEvent request) {
         try {
             String httpMethod = request.getHttpMethod();
             String path = request.getPath();
-            String token =
-                    !isNull(request.getHeaders()) ? request.getHeaders().getAuthorization() : null;
-            JsonNode body = !isNull(request.getBody()) ? objectMapper.readTree(request.getBody()) : null;
+            String token = request.getHeaders().get(AUTH_HEADER);
+            JsonNode body =
+                    !isNull(request.getBody()) ? objectMapper.readTree(request.getBody()) : null;
 
             switch (path) {
                 case USER_DATA_PATH:
@@ -118,13 +118,14 @@ public class UserManagementFunction {
                 default:
                     throw new NotImplementedException(ILLEGAL_REQUEST_NOT_IMPLEMENTED);
             }
-        }
-        catch (NotFoundException | NotValidException | NotImplementedException | AlreadyExistsException |
-               BadRequestException ex){
+        } catch (NotFoundException
+                | NotValidException
+                | NotImplementedException
+                | AlreadyExistsException
+                | BadRequestException ex) {
             logger.error(ex.getMessage());
             return FunctionResponseMapper.error(ex);
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             logger.error(e.getMessage());
             return FunctionResponseMapper.serverError(e);
         }

@@ -1,13 +1,14 @@
 package com.partaloski.manufacturer.utils.validator;
 
+import static com.partaloski.manufacturer.utils.constants.ExceptionConstants.NOT_VALID_MANUFACTURER_NAME;
+import static com.partaloski.manufacturer.utils.constants.ExceptionConstants.NOT_VALID_MANUFACTURER_NAME_TAKEN;
+
+import static java.util.Objects.isNull;
+
 import com.partaloski.common.domain.Manufacturer;
 import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.utils.common.CommonExceptionConstants;
 import com.partaloski.manufacturer.model.ManufacturerRequestModel;
-
-import static com.partaloski.manufacturer.utils.constants.ExceptionConstants.NOT_VALID_MANUFACTURER_NAME;
-import static com.partaloski.manufacturer.utils.constants.ExceptionConstants.NOT_VALID_MANUFACTURER_NAME_TAKEN;
-import static java.util.Objects.isNull;
 
 public class ManufacturerValidator {
     private ManufacturerValidator() {

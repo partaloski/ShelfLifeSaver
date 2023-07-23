@@ -4,7 +4,8 @@ import com.partaloski.common.utils.common.CommonExceptionConstants;
 
 public class ParameterConstants {
     private ParameterConstants() {
-        throw new IllegalStateException(CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION);
+        throw new IllegalStateException(
+                CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION);
     }
 
     public static final String MANUFACTURER_NAME_PARAM = "name";

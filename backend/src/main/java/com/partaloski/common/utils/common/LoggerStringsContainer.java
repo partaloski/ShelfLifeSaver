@@ -21,11 +21,11 @@ public class LoggerStringsContainer {
     public static final String JWT_SERVICE_REFRESH_TOKEN_VALIDATION_FAILED =
             "Refresh token [{}] FAILED to be validated.";
 
-
-    //User
+    // User
     public static final String USER_ENTITY_ENCRYPTING_PASSWORD = "Encrypting User's password";
     public static final String USER_ENTITY_PERSISTED_SUCCESSFULLY = "Saved User new user!";
 
-    //FunctionResponseMapper
-    public static final String RESPONSE_JSON_FAILED = "Failed to convert Object body to JSON error:{{}}";
+    // FunctionResponseMapper
+    public static final String RESPONSE_JSON_FAILED =
+            "Failed to convert Object body to JSON error:{{}}";
 }

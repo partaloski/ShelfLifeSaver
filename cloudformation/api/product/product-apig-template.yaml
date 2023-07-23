@@ -1,0 +1,458 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: 'AWS::Serverless-2016-10-31'
+Description: ShelfLifeSaver Products APIGW Template
+
+Parameters:
+  DatabaseHost:
+    Type: String
+    Default: 'slsdb.cjmv30k9i5ym.eu-central-1.rds.amazonaws.com'
+  DatabasePort:
+    Type: String
+    Default: '5432'
+  DatabaseName:
+    Type: String
+    Default: 'slsdb'
+  ApiAuthorizerFunction:
+    Type: String
+    Description: 'ARN value of authorization lambda function'
+    Default: '{{resolve:ssm:ApiAuthorizationFunctionArn:1}}'
+
+
+Globals:
+  Function:
+    Timeout: 20
+    MemorySize: 1024
+    Runtime: provided.al2
+    CodeUri: ../../../backend/target/product/function.zip
+  Api:
+    OpenApiVersion: 3.0.1
+
+Resources:
+  ProductsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: io.quarkus.funqy.lambda.FunqyStreamHandler::handleRequest
+      Runtime: provided.al2
+      Timeout: 20
+      MemorySize: 1024
+      AutoPublishAlias: ProductsFn
+      Description: Products Function
+      Environment:
+        Variables:
+          QUARKUS_DATASOURCE_JDBC_URL: !Sub jdbc:postgresql://${DatabaseHost}:5432/${DatabaseName}
+          QUARKUS_PROFILES: product
+      Policies:
+        - AWSLambdaExecute
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:GetObjectACL
+              Resource: arn:aws:s3:::*
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - rds:*
+                - ssm:*
+                - secretsmanager:*
+              Resource: '*'
+      Events:
+        ProductsGet:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ProductsApiGateway
+            Path: /products
+            Method: get
+        ProductsPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ProductsApiGateway
+            Path: /products
+            Method: post
+        ProductsBarcodeGet:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ProductsApiGateway
+            Path: /products/{barcode}
+            Method: get
+        ProductsExpiriesGet:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ProductsApiGateway
+            Path: /products/expiries
+            Method: get
+        ProductsExpiriesPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ProductsApiGateway
+            Path: /products/expiries
+            Method: post
+        ProductsExpiriesDelete:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ProductsApiGateway
+            Path: /products/expiries
+            Method: delete
+        ProductsWishlistGet:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ProductsApiGateway
+            Path: /products/wishlist
+            Method: get
+        ProductsWishlistPost:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ProductsApiGateway
+            Path: /products/wishlist
+            Method: post
+        ProductsWishlistDelete:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ProductsApiGateway
+            Path: /products/wishlist
+            Method: delete
+
+  ProductsGetLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ProductsFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProductsFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/GET/products
+
+  ProductsPostLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ProductsFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProductsFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/POST/products
+
+  ProductsBarcodeGetLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ProductsFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProductsFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/GET/products/{barcode}
+
+  ProductsExpiriesGetLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ProductsFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProductsFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/GET/products/expiries
+
+  ProductsExpiriesPostLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ProductsFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProductsFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/POST/products/expiries
+
+  ProductsExpiriesDeleteLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ProductsFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProductsFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/DELETE/products/expiries
+
+  ProductsWishlistGetLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ProductsFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProductsFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/GET/products/wishlist
+
+  ProductsWishlistPostLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ProductsFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProductsFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/POST/products/wishlist
+
+  ProductsWishlistDeleteLambdaPermission:
+    Type: "AWS::Lambda::Permission"
+    DependsOn:
+      - ProductsFunction
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref ProductsFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/DELETE/products/wishlist
+
+  ProductsApiGateway:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: dev
+      EndpointConfiguration: EDGE
+      DefinitionBody:
+        swagger: "2.0"
+        info:
+          title: "Products API Gateway"
+        x-amazon-apigateway-binary-media-types:
+          - "multipart/form-data"
+        securityDefinitions:
+          products-api-authorizer:
+            type: apiKey
+            name: Authorization
+            in: header
+            x-amazon-apigateway-authtype: oauth2
+            x-amazon-apigateway-authorizer:
+              type: token
+              authorizerUri: !Ref ApiAuthorizerFunction
+              authorizerResultTtlInSeconds: 0
+        paths:
+          "/products":
+            get:
+              description: Get a list of all Products
+              produces:
+                - "application/json"
+              security:
+                - products-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            post:
+              description: Add new Product to List
+              produces:
+                - "application/json"
+              security:
+                - products-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            options:
+              description: API Options for Products
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'POST,GET,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          "/products/{barcode}":
+            get:
+              description: Get product details by barcode
+              produces:
+                - "application/json"
+              security:
+                - products-api-authorizer: [ ]
+              parameters:
+                - name: barcode
+                  in: path
+                  description: Barcode of the Product to get
+                  required: true
+                  type: string
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            options:
+              description: API Options for Products/Barcode
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'GET,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          "/products/expiries":
+            get:
+              description: Get a list of all of the User and User's Family's Expiries
+              produces:
+                - "application/json"
+              security:
+                - products-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            post:
+              description: Add new Product Expiry for User and Family
+              produces:
+                - "application/json"
+              security:
+                - products-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            delete:
+              description: Remove Product Expiry for User and Family
+              produces:
+                - "application/json"
+              security:
+                - products-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            options:
+              description: API Options for Products/Expiries
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'POST,GET,DELETE,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          "/products/wishlist":
+            get:
+              description: Get a list of all of the User and User's Family's Wishlist Items
+              produces:
+                - "application/json"
+              security:
+                - products-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            post:
+              description: Add new Product from Wishlist for User and Family
+              produces:
+                - "application/json"
+              security:
+                - products-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            delete:
+              description: Remove Product from Wishlist for User and Family
+              produces:
+                - "application/json"
+              security:
+                - products-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            options:
+              description: API Options for Products/Wishlist
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'POST,GET,DELETE,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          
+          
+Outputs:
+  ProductsApiArn:
+    Description: Products API endpoint Arn
+    Value: !Sub 'arn:aws:apigateway:${AWS::Region}::/restapis/${ProductsApiGateway}/stages/${ProductsApiGateway.Stage}'
+    Export:
+      Name: !Sub "${AWS::StackName}-ProductsApiArn"
+  ProductsApiUrl:
+    Description: Products API endpoint
+    Value: !Sub 'https://${ProductsApiGateway}.execute-api.${AWS::Region}.amazonaws.com/${ProductsApiGateway.Stage}'

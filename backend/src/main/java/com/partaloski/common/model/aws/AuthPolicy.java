@@ -35,9 +35,11 @@ public class AuthPolicy {
     }
 
     /**
-     * IAM Policies use capitalized field names, but Lambda by default will serialize object members using camel case
-     * <p>
-     * This method implements a custom serializer to return the IAM Policy as a well-formed JSON document, with the correct field names
+     * IAM Policies use capitalized field names, but Lambda by default will serialize object members
+     * using camel case
+     *
+     * <p>This method implements a custom serializer to return the IAM Policy as a well-formed JSON
+     * document, with the correct field names
      *
      * @return IAM Policy as a well-formed JSON document
      */

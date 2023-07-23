@@ -1,5 +1,10 @@
 package com.partaloski.family.service.impl;
 
+import static com.partaloski.family.utils.constants.ExceptionStringsConstants.NOT_FOUND_FAMILY_WITH_CODE;
+import static com.partaloski.family.utils.constants.ExceptionStringsConstants.NOT_FOUND_FAMILY_WITH_ID;
+
+import static java.util.Objects.isNull;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partaloski.common.domain.Family;
@@ -12,29 +17,24 @@ import com.partaloski.family.service.FamilyService;
 import com.partaloski.family.utils.mapper.FamilyMapper;
 import com.partaloski.family.utils.validator.FamilyValidator;
 import com.partaloski.user.service.UserService;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 import java.util.UUID;
 
-import static com.partaloski.family.utils.constants.ExceptionStringsConstants.NOT_FOUND_FAMILY_WITH_CODE;
-import static com.partaloski.family.utils.constants.ExceptionStringsConstants.NOT_FOUND_FAMILY_WITH_ID;
-import static java.util.Objects.isNull;
-
 @ApplicationScoped
 public class FamilyServiceImpl implements FamilyService {
-    @Inject
-    JwtService jwtService;
+    @Inject JwtService jwtService;
 
-    @Inject
-    ObjectMapper objectMapper;
+    @Inject ObjectMapper objectMapper;
 
-    @Inject
-    UserService userService;
+    @Inject UserService userService;
 
     @Override
-    public FamilyModel getUserFamily(String token) throws JsonProcessingException, NotFoundException {
+    public FamilyModel getUserFamily(String token)
+            throws JsonProcessingException, NotFoundException {
         var user = userService.findUserByToken(token);
 
         return isNull(user.getFamily()) ? null : FamilyMapper.mapToModel(user.getFamily());
@@ -42,7 +42,8 @@ public class FamilyServiceImpl implements FamilyService {
 
     @Override
     @Transactional
-    public FamilyModel createFamily(FamilyRequestModel familyRequestModel, String token) throws NotValidException, NotFoundException, JsonProcessingException {
+    public FamilyModel createFamily(FamilyRequestModel familyRequestModel, String token)
+            throws NotValidException, NotFoundException, JsonProcessingException {
         FamilyValidator.validateFamily(familyRequestModel);
 
         var family = Family.createFamily(familyRequestModel);
@@ -55,7 +56,8 @@ public class FamilyServiceImpl implements FamilyService {
     }
 
     @Override
-    public void addUserToFamily(String token, String code) throws NotFoundException, JsonProcessingException {
+    public void addUserToFamily(String token, String code)
+            throws NotFoundException, JsonProcessingException {
         var user = userService.findUserByToken(token);
         var family = findByCode(code);
 
@@ -73,21 +75,17 @@ public class FamilyServiceImpl implements FamilyService {
 
     private Family findById(UUID id) throws NotFoundException {
         return Family.findById(id)
-                .orElseThrow(() -> new NotFoundException(
-                        String.format(
-                                NOT_FOUND_FAMILY_WITH_ID,
-                                id.toString()
-                        )
-                ));
+                .orElseThrow(
+                        () ->
+                                new NotFoundException(
+                                        String.format(NOT_FOUND_FAMILY_WITH_ID, id.toString())));
     }
 
     private Family findByCode(String code) throws NotFoundException {
         return Family.findByCode(code)
-                .orElseThrow(() -> new NotFoundException(
-                        String.format(
-                                NOT_FOUND_FAMILY_WITH_CODE,
-                                code
-                        )
-                ));
+                .orElseThrow(
+                        () ->
+                                new NotFoundException(
+                                        String.format(NOT_FOUND_FAMILY_WITH_CODE, code)));
     }
 }

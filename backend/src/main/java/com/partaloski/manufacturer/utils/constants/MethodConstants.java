@@ -4,8 +4,9 @@ import com.partaloski.common.utils.common.CommonExceptionConstants;
 
 public class MethodConstants {
     private MethodConstants() {
-        throw new IllegalStateException(CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION);
+        throw new IllegalStateException(
+                CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION);
     }
 
-    public final static String MANUFACTURERS = "/manufacturers";
+    public static final String MANUFACTURERS = "/manufacturers";
 }

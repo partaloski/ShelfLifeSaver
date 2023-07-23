@@ -1,27 +1,28 @@
 package com.partaloski.common.config.database;
 
+import static com.partaloski.common.utils.common.CommonExceptionConstants.RUNTIME_DATABASE_CONFIG_FAILED_CREATION;
+import static com.partaloski.common.utils.common.DatabaseConstants.*;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partaloski.common.model.common.DatabaseInstance;
 import com.partaloski.common.service.AwsService;
+
 import io.quarkus.arc.Unremovable;
 import io.quarkus.credentials.CredentialsProvider;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import java.util.HashMap;
 import java.util.Map;
 
-import static com.partaloski.common.utils.common.DatabaseConstants.*;
-import static com.partaloski.common.utils.common.CommonExceptionConstants.RUNTIME_DATABASE_CONFIG_FAILED_CREATION;
-
 @ApplicationScoped
 @Unremovable
 public class DatabaseCredentialsConfigurator implements CredentialsProvider {
     private static final ObjectMapper objectMapper = new ObjectMapper();
-    @Inject
-    AwsService awsService;
+    @Inject AwsService awsService;
 
     @Override
     public Map<String, String> getCredentials(String credentialsProviderName) {
@@ -43,10 +44,10 @@ public class DatabaseCredentialsConfigurator implements CredentialsProvider {
     DatabaseInstance getDbInstanceConfig() throws JsonProcessingException {
         var databaseCredentials = awsService.secretsManagerGetSecretValue(DB_CREDENTIALS_PARAM);
 
-        Map<String, String> credentialsValues = objectMapper.readValue(databaseCredentials, new TypeReference<>() {});
+        Map<String, String> credentialsValues =
+                objectMapper.readValue(databaseCredentials, new TypeReference<>() {});
 
         return new DatabaseInstance(
-                credentialsValues.get(USERNAME_PARAM),
-                credentialsValues.get(PASSWORD_PARAM));
+                credentialsValues.get(USERNAME_PARAM), credentialsValues.get(PASSWORD_PARAM));
     }
 }

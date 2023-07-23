@@ -4,13 +4,17 @@ import com.partaloski.common.utils.common.CommonExceptionConstants;
 
 public class ExceptionConstants {
     private ExceptionConstants() {
-        throw new IllegalStateException(CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION);
+        throw new IllegalStateException(
+                CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION);
     }
 
-    //NotValid
-    public static final String NOT_VALID_MANUFACTURER_NAME = "The name you provided \"%s\" is not valid.";
-    public static final String NOT_VALID_MANUFACTURER_NAME_TAKEN = "The name you provided \"%s\" is already taken.";
+    // NotValid
+    public static final String NOT_VALID_MANUFACTURER_NAME =
+            "The name you provided \"%s\" is not valid.";
+    public static final String NOT_VALID_MANUFACTURER_NAME_TAKEN =
+            "The name you provided \"%s\" is already taken.";
 
-    //NotFound
-    public static final String NOT_FOUND_MANUFACTURER_BY_ID = "Manufacturer with ID \"%s\" does not exist.";
+    // NotFound
+    public static final String NOT_FOUND_MANUFACTURER_BY_ID =
+            "Manufacturer with ID \"%s\" does not exist.";
 }

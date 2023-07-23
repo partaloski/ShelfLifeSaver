@@ -1,36 +1,41 @@
 package com.partaloski.product.service;
 
+import static com.partaloski.product.utils.constants.ExceptionStringsContainer.*;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.partaloski.common.domain.Product;
 import com.partaloski.common.domain.ProductExpiry;
 import com.partaloski.common.domain.ProductWishlistItem;
 import com.partaloski.common.exception.NotFoundException;
+import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.model.common.FilterStatus;
-import com.partaloski.common.service.AuthService;
+import com.partaloski.manufacturer.service.ManufacturerService;
 import com.partaloski.product.model.*;
 import com.partaloski.product.utils.mapper.ProductExpiryMapper;
 import com.partaloski.product.utils.mapper.ProductMapper;
 import com.partaloski.product.utils.mapper.ProductWishlistMapper;
+import com.partaloski.product.utils.validator.ProductExpiryValidator;
+import com.partaloski.product.utils.validator.ProductValidator;
+import com.partaloski.product.utils.validator.ProductWishlistValidator;
 import com.partaloski.user.service.UserService;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import java.util.List;
 import java.util.UUID;
 
-import static com.partaloski.product.utils.constants.ExceptionStringsContainer.NOT_FOUND_PRODUCT_BY_BARCODE;
-import static com.partaloski.product.utils.constants.ExceptionStringsContainer.NOT_FOUND_PRODUCT_BY_ID;
-
 @ApplicationScoped
-public class ProductServiceImpl implements ProductService{
-    @Inject
-    AuthService authService;
+public class ProductServiceImpl implements ProductService {
+    @Inject ManufacturerService manufacturerService;
 
-    @Inject
-    UserService userService;
+    @Inject UserService userService;
+
     @Override
     public Product findById(UUID id) throws NotFoundException {
-        return Product.findById(id).orElseThrow(() -> new NotFoundException(String.format(NOT_FOUND_PRODUCT_BY_ID, id)));
+        return Product.findById(id)
+                .orElseThrow(
+                        () -> new NotFoundException(String.format(NOT_FOUND_PRODUCT_BY_ID, id)));
     }
 
     @Override
@@ -42,10 +47,15 @@ public class ProductServiceImpl implements ProductService{
 
     @Override
     public ProductModel findByBarcode(String barcode) throws NotFoundException {
-        var product = Product.findByBarcode(barcode)
-                .orElseThrow(() -> new NotFoundException(String.format(NOT_FOUND_PRODUCT_BY_BARCODE, barcode)));
+        return ProductMapper.mapToModel(findEntityByBarcode(barcode));
+    }
 
-        return ProductMapper.mapToModel(product);
+    private Product findEntityByBarcode(String barcode) throws NotFoundException {
+        return Product.findByBarcode(barcode)
+                .orElseThrow(
+                        () ->
+                                new NotFoundException(
+                                        String.format(NOT_FOUND_PRODUCT_BY_BARCODE, barcode)));
     }
 
     @Override
@@ -56,7 +66,8 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public List<ProductExpiryModel> getExpireItemsForUser(String token, FilterStatus filterStatus) throws NotFoundException, JsonProcessingException {
+    public List<ProductExpiryModel> getExpireItemsForUser(String token, FilterStatus filterStatus)
+            throws NotFoundException, JsonProcessingException {
         var user = userService.findUserByToken(token);
 
         var expiryList = ProductExpiry.findAllForUserAndFamily(user, filterStatus);
@@ -65,7 +76,9 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public List<ProductWishlistItemModel> getWishlistItemsForUser(String token, FilterStatus filterStatus) throws NotFoundException, JsonProcessingException {
+    public List<ProductWishlistItemModel> getWishlistItemsForUser(
+            String token, FilterStatus filterStatus)
+            throws NotFoundException, JsonProcessingException {
         var user = userService.findUserByToken(token);
 
         var wishlist = ProductWishlistItem.findAllForUserAndFamily(user, filterStatus);
@@ -74,30 +87,81 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public UUID insertProduct(String token, ProductRequestModel productRequestModel) throws NotFoundException, JsonProcessingException {
+    public UUID insertProduct(String token, ProductRequestModel productRequestModel)
+            throws NotFoundException, JsonProcessingException, NotValidException {
+        ProductValidator.validateProduct(productRequestModel);
+
         var user = userService.findUserByToken(token);
-        return null;
+        var manufacturer = manufacturerService.findById(productRequestModel.manufacturerId());
+
+        return Product.save(productRequestModel, manufacturer, user);
     }
 
     @Override
-    public UUID addProductExpiry(String token, ProductExpiryRequestModel productExpiryRequestModel) throws NotFoundException, JsonProcessingException {
+    public UUID addProductExpiry(String token, ProductExpiryRequestModel productExpiryRequestModel)
+            throws NotFoundException, JsonProcessingException, NotValidException {
+        ProductExpiryValidator.validateProductExpiry(productExpiryRequestModel);
+
         var user = userService.findUserByToken(token);
-        return null;
+        var product = findEntityByBarcode(productExpiryRequestModel.barcode());
+
+        return ProductExpiry.save(product, productExpiryRequestModel.expiryDate(), user);
     }
 
     @Override
-    public void removeProductExpiry(String token, UUID id) throws NotFoundException, JsonProcessingException {
-        var user = userService.findUserByToken(token);
+    public void removeProductExpiry(String token, UUID id)
+            throws NotFoundException, JsonProcessingException, NotValidException {
+        var familyUsers = userService.findUsersForUserFamily(token);
+
+        var expiry = findExpiryById(id);
+
+        var doesUserHavePermission =
+                familyUsers.stream().anyMatch(u -> u.getId().equals(expiry.getUser().getId()));
+
+        if (doesUserHavePermission) {
+            throw new NotValidException(NOT_VALID_PRODUCT_EXPIRY_NOT_USER_S);
+        }
+
+        expiry.delete();
     }
 
     @Override
-    public UUID addProductToWishlist(String token, ProductWishlistRequestModel productWishlistRequestModel) throws NotFoundException, JsonProcessingException {
+    public UUID addProductToWishlist(
+            String token, ProductWishlistRequestModel productWishlistRequestModel)
+            throws NotFoundException, JsonProcessingException, NotValidException {
+        ProductWishlistValidator.validateProductItemWishlist(productWishlistRequestModel);
+
         var user = userService.findUserByToken(token);
-        return null;
+        var product = findEntityByBarcode(productWishlistRequestModel.barcode());
+
+        return ProductWishlistItem.save(product, productWishlistRequestModel.quantity(), user);
     }
 
     @Override
-    public void removeProductFromWishlist(String token, UUID id) throws NotFoundException, JsonProcessingException {
-        var user = userService.findUserByToken(token);
+    public void removeProductFromWishlist(String token, UUID id)
+            throws NotFoundException, JsonProcessingException, NotValidException {
+        var familyUsers = userService.findUsersForUserFamily(token);
+
+        var wishlistItem = findWishlistItemById(id);
+
+        var doesUserHavePermission =
+                familyUsers.stream()
+                        .anyMatch(u -> u.getId().equals(wishlistItem.getUser().getId()));
+
+        if (doesUserHavePermission) {
+            throw new NotValidException(NOT_VALID_PRODUCT_WISHLIST_ITEM_NOT_USER_S);
+        }
+
+        wishlistItem.delete();
+    }
+
+    private ProductExpiry findExpiryById(UUID id) throws NotFoundException {
+        return ProductExpiry.findExpiryById(id)
+                .orElseThrow(() -> new NotFoundException(NOT_FOUND_PRODUCT_EXPIRY_BY_ID));
+    }
+
+    private ProductWishlistItem findWishlistItemById(UUID id) throws NotFoundException {
+        return ProductWishlistItem.findWishlistItemById(id)
+                .orElseThrow(() -> new NotFoundException(NOT_FOUND_PRODUCT_WISHLIST_BY_ID));
     }
 }

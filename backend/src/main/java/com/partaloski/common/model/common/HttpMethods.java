@@ -1,7 +1,14 @@
 package com.partaloski.common.model.common;
 
 public enum HttpMethods {
-    GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS, ALL;
+    GET,
+    POST,
+    PUT,
+    DELETE,
+    PATCH,
+    HEAD,
+    OPTIONS,
+    ALL;
 
     public static final String GET_METHOD = "GET";
     public static final String POST_METHOD = "POST";

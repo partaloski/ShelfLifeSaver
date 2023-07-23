@@ -1,0 +1,163 @@
+package com.partaloski.product.handler;
+
+import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.partaloski.common.exception.NotImplementedException;
+import com.partaloski.common.exception.NotValidException;
+import com.partaloski.common.model.common.FilterStatus;
+import com.partaloski.common.model.common.HttpMethods;
+import com.partaloski.common.model.function.FunctionResponse;
+import com.partaloski.common.utils.mapper.FunctionResponseMapper;
+import com.partaloski.product.model.ProductExpiryRequestModel;
+import com.partaloski.product.model.ProductRequestModel;
+import com.partaloski.product.model.ProductWishlistRequestModel;
+import com.partaloski.product.service.ProductService;
+import io.quarkus.amazon.lambda.runtime.FunctionError;
+import io.quarkus.funqy.Funq;
+import io.quarkus.runtime.annotations.RegisterForReflection;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.NotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.time.LocalDate;
+import java.util.UUID;
+
+import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_METHOD_NOT_IMPLEMENTED;
+import static com.partaloski.common.utils.common.Constants.AUTHORIZATION_HEADER;
+import static com.partaloski.common.utils.common.Constants.PRODUCT_PLACEHOLDER_THUMBNAIL_URL;
+import static com.partaloski.product.utils.constants.Constants.*;
+import static com.partaloski.product.utils.constants.ParameterConstants.*;
+import static io.netty.util.internal.StringUtil.EMPTY_STRING;
+
+@RegisterForReflection(targets = {FunctionError.class})
+public class ProductFunction {
+    @Inject
+    ProductService productService;
+
+    @Inject
+    ObjectMapper objectMapper;
+
+    private static final Logger logger = LoggerFactory.getLogger(ProductFunction.class);
+
+    @Funq("productFunction")
+    public FunctionResponse handleRequest(APIGatewayProxyRequestEvent request){
+        try{
+            var token = request.getHeaders().get(AUTHORIZATION_HEADER);
+            var body = objectMapper.readTree(request.getBody());
+            var path = request.getPath();
+            var method = request.getHttpMethod();
+
+            switch(path){
+                case PRODUCTS_PATH -> {
+                    switch(method){
+                        case HttpMethods.GET_METHOD -> {
+                            var searchParam = request.getQueryStringParameters().getOrDefault(PRODUCT_NAME_SEARCH_PARAM, EMPTY_STRING);
+
+                            return FunctionResponseMapper.ok(productService.findAllByNameLike(searchParam));
+                        }
+                        case HttpMethods.POST_METHOD -> {
+                            var productRequestModel = ProductRequestModel.builder()
+                                    .barcode(body.get(PRODUCTS_ADD_BARCODE_PARAM).asText())
+                                    .name(body.get(PRODUCTS_ADD_NAME_PARAM).asText())
+                                    .description(body.hasNonNull(PRODUCTS_ADD_DESCRIPTION_PARAM) ? body.get(PRODUCTS_ADD_DESCRIPTION_PARAM).asText() : null)
+                                    .imageUrl(body.hasNonNull(PRODUCTS_ADD_IMAGE_URL_PARAM) ? body.get(PRODUCTS_ADD_IMAGE_URL_PARAM).asText() : PRODUCT_PLACEHOLDER_THUMBNAIL_URL)
+                                    .manufacturerId(UUID.fromString(body.get(PRODUCTS_ADD_MANUFACTURER_ID_PARAM).asText()))
+                                    .build();
+
+                            var id = productService.insertProduct(token, productRequestModel);
+
+                            return FunctionResponseMapper.created(id);
+                        }
+                        default -> {
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                        }
+                    }
+                }
+                case PRODUCTS_BARCODE_PATH -> {
+                    switch(method){
+                        case HttpMethods.GET_METHOD -> {
+                            var barcode = request.getPathParameters().get(PRODUCTS_BARCODE_PARAM);
+
+                            return FunctionResponseMapper.ok(productService.findByBarcode(barcode));
+                        }
+                        default -> {
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                        }
+                    }
+                }
+                case PRODUCTS_EXPIRIES_PATH -> {
+                    switch(method){
+                        case HttpMethods.GET_METHOD -> {
+                            var filterStatus = request.getQueryStringParameters().getOrDefault(PRODUCTS_FILTER_STATUS, FilterStatus.ACTIVE.name());
+
+                            return FunctionResponseMapper.ok(productService.getExpireItemsForUser(token, FilterStatus.valueOf(filterStatus)));
+                        }
+                        case HttpMethods.POST_METHOD -> {
+                            var expiryRequestModel = ProductExpiryRequestModel
+                                    .builder()
+                                    .barcode(body.get(PRODUCTS_ADD_BARCODE_PARAM).asText())
+                                    .expiryDate(LocalDate.parse(body.get(PRODUCTS_EXPIRY_ADD_EXPIRY_DATE_PARAM).asText()))
+                                    .build();
+
+                            var id = productService.addProductExpiry(token, expiryRequestModel);
+
+                            return FunctionResponseMapper.created(id);
+                        }
+                        case HttpMethods.DELETE_METHOD -> {
+                            var id = UUID.fromString(body.get(PRODUCTS_EXPIRY_ID_PARAM).asText());
+
+                            productService.removeProductExpiry(token, id);
+
+                            return FunctionResponseMapper.deleted(id);
+                        }
+                        default -> {
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                        }
+                    }
+                }
+                case PRODUCTS_WISHLIST_PATH -> {
+                    switch(method){
+                        case HttpMethods.GET_METHOD -> {
+                            var filterStatus = request.getQueryStringParameters().getOrDefault(PRODUCTS_FILTER_STATUS, FilterStatus.ACTIVE.name());
+
+                            return FunctionResponseMapper.ok(productService.getWishlistItemsForUser(token, FilterStatus.valueOf(filterStatus)));
+                        }
+                        case HttpMethods.POST_METHOD -> {
+                            var wishlistItemModel = ProductWishlistRequestModel
+                                    .builder()
+                                    .barcode(body.get(PRODUCTS_ADD_BARCODE_PARAM).asText())
+                                    .quantity(Integer.parseInt(body.get(PRODUCTS_WISHLIST_ADD_QUANTITY_PARAM).asText()))
+                                    .build();
+
+                            var id = productService.addProductToWishlist(token, wishlistItemModel);
+
+                            return FunctionResponseMapper.created(id);
+                        }
+                        case HttpMethods.DELETE_METHOD -> {
+                            var id = UUID.fromString(body.get(PRODUCTS_WISHLIST_ID_PARAM).asText());
+
+                            productService.removeProductFromWishlist(token, id);
+
+                            return FunctionResponseMapper.deleted(id);
+                        }
+                        default -> {
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                        }
+                    }
+                }
+                default -> {
+                    throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                }
+            }
+        }
+        catch (NotFoundException | NotValidException | NotImplementedException ex){
+            logger.error(ex.getMessage());
+            return FunctionResponseMapper.error(ex);
+        }
+        catch (Exception e) {
+            logger.error(e.getMessage());
+            return FunctionResponseMapper.serverError(e);
+        }
+    }
+}

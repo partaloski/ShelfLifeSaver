@@ -1,16 +1,18 @@
 package com.partaloski.common.service.impl;
 
+import static com.partaloski.common.utils.helper.AwsSecretsHelper.generateGetParameterRequest;
+import static com.partaloski.common.utils.helper.AwsSecretsHelper.generateSecretValueRequest;
+
 import com.partaloski.common.service.AwsService;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Default;
 import jakarta.inject.Inject;
+
 import software.amazon.awssdk.auth.credentials.AwsCredentials;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 import software.amazon.awssdk.services.ssm.SsmClient;
-
-import static com.partaloski.common.utils.helper.AwsSecretsHelper.generateGetParameterRequest;
-import static com.partaloski.common.utils.helper.AwsSecretsHelper.generateSecretValueRequest;
 
 @Default
 @ApplicationScoped
@@ -18,21 +20,20 @@ public class AwsServiceImpl implements AwsService {
     private final SsmClient ssmClient;
     private final SecretsManagerClient secretsManagerClient;
 
-    @Inject
-    Region awsRegion;
+    @Inject Region awsRegion;
 
     public AwsServiceImpl(AwsCredentials awsCredentials) {
-        this.ssmClient = SsmClient
-                .builder()
-                .credentialsProvider(() -> awsCredentials)
-                .region(awsRegion)
-                .build();
+        this.ssmClient =
+                SsmClient.builder()
+                        .credentialsProvider(() -> awsCredentials)
+                        .region(awsRegion)
+                        .build();
 
-        this.secretsManagerClient = SecretsManagerClient
-                .builder()
-                .credentialsProvider(() -> awsCredentials)
-                .region(awsRegion)
-                .build();
+        this.secretsManagerClient =
+                SecretsManagerClient.builder()
+                        .credentialsProvider(() -> awsCredentials)
+                        .region(awsRegion)
+                        .build();
     }
 
     @Override

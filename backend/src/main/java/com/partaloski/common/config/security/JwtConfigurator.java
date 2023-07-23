@@ -1,21 +1,21 @@
 package com.partaloski.common.config.security;
 
-import com.partaloski.common.model.security.JwtAlgorithms;
-import com.partaloski.common.model.security.JwtVerifiers;
-import com.partaloski.common.service.AwsService;
-import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.enterprise.inject.Produces;
-import jakarta.inject.Inject;
-
 import static com.partaloski.common.utils.common.CommonExceptionConstants.RUNTIME_JWT_ALGORITHMS_FAILED_CREATION;
 import static com.partaloski.common.utils.common.CommonExceptionConstants.RUNTIME_JWT_VERIFIERS_FAILED_CREATION;
 import static com.partaloski.common.utils.common.ParameterConstants.SM_ACCESS_TOKEN_SECRET_PARAM;
 import static com.partaloski.common.utils.common.ParameterConstants.SM_REFRESH_TOKEN_SECRET_PARAM;
 
+import com.partaloski.common.model.security.JwtAlgorithms;
+import com.partaloski.common.model.security.JwtVerifiers;
+import com.partaloski.common.service.AwsService;
+
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Produces;
+import jakarta.inject.Inject;
+
 @ApplicationScoped
 public class JwtConfigurator {
-    @Inject
-    AwsService awsService;
+    @Inject AwsService awsService;
 
     @Produces
     public JwtAlgorithms getJwtAlgorithms() {

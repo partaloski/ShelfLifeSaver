@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partaloski.common.exception.*;
 import com.partaloski.common.model.common.HttpStatus;
 import com.partaloski.common.model.function.FunctionResponse;
-import com.partaloski.common.utils.common.LoggerStringsContainer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

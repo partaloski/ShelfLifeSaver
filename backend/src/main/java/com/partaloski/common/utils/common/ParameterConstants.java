@@ -2,7 +2,8 @@ package com.partaloski.common.utils.common;
 
 public class ParameterConstants {
     private ParameterConstants() {
-        throw new IllegalStateException(CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION);
+        throw new IllegalStateException(
+                CommonExceptionConstants.ILLEGAL_UTILITY_CLASS_INITIALIZATION);
     }
 
     public static final String PATH_PARAM = "path";
@@ -24,5 +25,4 @@ public class ParameterConstants {
     public static final String USER_REGISTRATION_USERNAME = "username";
     public static final String USER_REGISTRATION_EMAIL = "email";
     public static final String USER_REGISTRATION_PASSWORD = "password";
-
 }
