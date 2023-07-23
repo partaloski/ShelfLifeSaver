@@ -29,7 +29,6 @@ import static com.partaloski.common.utils.common.Constants.AUTHORIZATION_HEADER;
 import static com.partaloski.common.utils.common.Constants.PRODUCT_PLACEHOLDER_THUMBNAIL_URL;
 import static com.partaloski.product.utils.constants.Constants.*;
 import static com.partaloski.product.utils.constants.ParameterConstants.*;
-import static io.netty.util.internal.StringUtil.EMPTY_STRING;
 import static java.util.Objects.isNull;
 
 @RegisterForReflection(targets = {FunctionError.class})
@@ -54,7 +53,7 @@ public class ProductFunction {
                 case PRODUCTS_PATH -> {
                     switch(method){
                         case HttpMethods.GET_METHOD -> {
-                            var searchParam = ParameterHelper.getNullableQueryParameter(request.getQueryStringParameters(), PRODUCT_NAME_SEARCH_PARAM);
+                            var searchParam = ParameterHelper.getNullableParameter(request.getQueryStringParameters(), PRODUCT_NAME_SEARCH_PARAM);
 
                             return FunctionResponseMapper.ok(productService.findAllByNameLike(searchParam));
                         }
@@ -96,7 +95,7 @@ public class ProductFunction {
                     switch(method){
                         case HttpMethods.GET_METHOD -> {
                             var filterStatus = ParameterHelper
-                                    .getNullableQueryParameterOrDefault(
+                                    .getNullableParameterOrDefault(
                                             request.getQueryStringParameters(),
                                             PRODUCTS_FILTER_STATUS,
                                             FilterStatus.ACTIVE.name()
@@ -131,7 +130,7 @@ public class ProductFunction {
                     switch(method){
                         case HttpMethods.GET_METHOD -> {
                             var filterStatus = ParameterHelper
-                                    .getNullableQueryParameterOrDefault(
+                                    .getNullableParameterOrDefault(
                                             request.getQueryStringParameters(),
                                             PRODUCTS_FILTER_STATUS,
                                             FilterStatus.ACTIVE.name()

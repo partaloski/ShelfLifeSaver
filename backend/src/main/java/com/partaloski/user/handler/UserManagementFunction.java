@@ -40,9 +40,10 @@ public class UserManagementFunction {
         try {
             String httpMethod = request.getHttpMethod();
             String path = request.getPath();
-            String token = request.getHeaders().getOrDefault(AUTH_HEADER, null);
-            JsonNode body =
-                    !isNull(request.getBody()) ? objectMapper.readTree(request.getBody()) : null;
+            String token = ParameterHelper.getNullableParameterOrDefault(request.getHeaders(), AUTH_HEADER, null);
+            JsonNode body = !isNull(request.getBody())
+                    ? objectMapper.readTree(request.getBody())
+                    : null;
 
             switch (path) {
                 case USER_DATA_PATH:

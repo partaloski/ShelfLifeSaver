@@ -5,7 +5,6 @@ import static com.partaloski.common.utils.common.ParameterConstants.PATH_PARAM;
 import static io.netty.util.internal.StringUtil.EMPTY_STRING;
 import static java.util.Objects.isNull;
 
-import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.partaloski.common.exception.BadRequestException;
 import com.partaloski.common.exception.NotFoundException;
@@ -56,15 +55,15 @@ public class ParameterHelper {
         return getParameterAsString(jsonNode, PATH_PARAM);
     }
 
-    public static String getNullableQueryParameter(Map<String, String> request, String name) throws NotFoundException {
+    public static String getNullableParameter(Map<String, String> request, String name) throws NotFoundException {
         return getQueryParameter(request, name, true);
     }
-    public static String getNullableQueryParameterOrDefault(Map<String, String> request, String name, String defaultValue) throws NotFoundException {
+    public static String getNullableParameterOrDefault(Map<String, String> request, String name, String defaultValue) throws NotFoundException {
         var value = getQueryParameter(request, name, true);
 
         return value.equals(EMPTY_STRING) ? defaultValue : value;
     }
-    public static String getRequiredQueryParameter(Map<String, String> request, String name) throws NotFoundException {
+    public static String getRequiredParameter(Map<String, String> request, String name) throws NotFoundException {
         return getQueryParameter(request, name, false);
     }
 
