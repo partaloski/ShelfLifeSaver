@@ -133,13 +133,11 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public void markProductAsRemovedFromWishlist(String token, UUID id)
             throws NotFoundException, JsonProcessingException, NotValidException {
-
         var wishlistItem = findWishlistItemById(id);
 
         checkIfUserHasPermissionForProductExpiryOrWishlistItem(token, wishlistItem.getUser().getId());
 
-        wishlistItem.setStatus(FilterStatus.EXPIRED);
-        wishlistItem.persist();
+        ProductWishlistItem.updateStatus(id, FilterStatus.EXPIRED);
     }
 
     private void checkIfUserHasPermissionForProductExpiryOrWishlistItem(

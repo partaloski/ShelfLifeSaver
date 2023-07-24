@@ -21,6 +21,7 @@ import com.partaloski.common.exception.NotFoundException;
 import com.partaloski.common.exception.NotImplementedException;
 import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.model.function.FunctionResponse;
+import com.partaloski.common.utils.helper.ParameterHelper;
 import com.partaloski.common.utils.mapper.FunctionResponseMapper;
 import com.partaloski.manufacturer.model.ManufacturerRequestModel;
 import com.partaloski.manufacturer.service.ManufacturerService;
@@ -56,10 +57,10 @@ public class ManufacturerFunction {
                         case GET_METHOD:
                             var listResponse =
                                     manufacturerService.getAll(
-                                            request.getQueryStringParameters()
-                                                    .getOrDefault(
-                                                            MANUFACTURER_NAME_SEARCH_PARAM,
-                                                            EMPTY_STRING));
+                                            ParameterHelper.getNullableParameterOrDefault(
+                                                    request.getQueryStringParameters(),
+                                                    MANUFACTURER_NAME_SEARCH_PARAM,
+                                                    EMPTY_STRING));
 
                             return FunctionResponseMapper.ok(listResponse);
                         case POST_METHOD:

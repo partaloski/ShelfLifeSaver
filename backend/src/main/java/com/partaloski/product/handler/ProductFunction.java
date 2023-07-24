@@ -25,10 +25,10 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_METHOD_NOT_IMPLEMENTED;
-import static com.partaloski.common.utils.common.Constants.AUTHORIZATION_HEADER;
-import static com.partaloski.common.utils.common.Constants.PRODUCT_PLACEHOLDER_THUMBNAIL_URL;
+import static com.partaloski.common.utils.common.Constants.*;
 import static com.partaloski.product.utils.constants.Constants.*;
 import static com.partaloski.product.utils.constants.ParameterConstants.*;
+import static io.netty.util.internal.StringUtil.EMPTY_STRING;
 import static java.util.Objects.isNull;
 
 @RegisterForReflection(targets = {FunctionError.class})
@@ -63,7 +63,7 @@ public class ProductFunction {
                                     .name(body.get(PRODUCTS_ADD_NAME_PARAM).asText())
                                     .description(body.hasNonNull(PRODUCTS_ADD_DESCRIPTION_PARAM)
                                             ? body.get(PRODUCTS_ADD_DESCRIPTION_PARAM).asText()
-                                            : null)
+                                            : EMPTY_STRING)
                                     .imageUrl(body.hasNonNull(PRODUCTS_ADD_IMAGE_URL_PARAM)
                                             ? body.get(PRODUCTS_ADD_IMAGE_URL_PARAM).asText()
                                             : PRODUCT_PLACEHOLDER_THUMBNAIL_URL)

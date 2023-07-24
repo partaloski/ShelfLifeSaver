@@ -6,7 +6,7 @@ import com.partaloski.common.model.common.FilterStatus;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import io.quarkus.panache.common.Parameters;
-import io.quarkus.runtime.annotations.RegisterForReflection;
+import io.quarkus.panache.common.Sort;
 
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
@@ -28,8 +28,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 public class ProductExpiry extends PanacheEntityBase {
-    @Id
-    UUID id;
+    @Id UUID id;
 
     @Column(name = "expiry_date")
     LocalDate expiryDate;
@@ -48,19 +47,16 @@ public class ProductExpiry extends PanacheEntityBase {
 
     private static List<ProductExpiry> findAllForUser(User user, FilterStatus status) {
         String filter =
-                "\nand pe.expiry_date "
+                " and pe.expiry_date "
                         + (FilterStatus.ACTIVE.equals(status) ? ">=" : "<")
                         + " current_date()";
 
-        return find(
-                        """
-                                select pe
-                                from ProductExpiry pe
-                                left join User u on u.id = pe.user_id
-                                where u.id = :id
-                            """ + (FilterStatus.ALL.equals(status) ? "" : filter),
-                        Parameters.with(":id", user.getId()))
-                .list();
+        return list(
+                "select pe "
+                        + "from ProductExpiry pe "
+                        + "where pe.user_id = :user_id"
+                        + (FilterStatus.ALL.equals(status) ? "" : filter),
+                Parameters.with(":user_id", user.getId()));
     }
 
     public static List<ProductExpiry> findAllForUserAndFamily(User user, FilterStatus status) {
@@ -69,21 +65,20 @@ public class ProductExpiry extends PanacheEntityBase {
         }
 
         String filter =
-                "\nand pe.expiry_date "
+                " and pe.expiry_date "
                         + (FilterStatus.ACTIVE.equals(status) ? ">=" : "<")
                         + " current_date()";
 
-        return find(
-                        """
-                                select pe
-                                from User u
-                                left join Family f on f.id = u.family_id
-                                left join User fm on fm.family_id = f.id and fm.id != u.id
-                                left join ProductExpiry pe on pe.user_id = u.id or pe.user_id = fm.id
-                                where u.id = :id
-                            """ + (FilterStatus.ALL.equals(status) ? "" : filter),
-                        Parameters.with(":id", user.getId()))
-                .list();
+        return list(
+                "select pe "
+                        + "from User u "
+                        + "left join Family f on f.id = u.family_id "
+                        + "left join User fm on fm.family_id = f.id and fm.id != u.id "
+                        + "left join ProductExpiry pe on pe.user_id = u.id or pe.user_id = fm.id "
+                        + "where u.id = :id"
+                        + (FilterStatus.ALL.equals(status) ? "" : filter),
+                Parameters.with(":id", user.getId()),
+                Sort.by("expiry_date"));
     }
 
     @Transactional
