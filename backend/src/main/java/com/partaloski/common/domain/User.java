@@ -1,6 +1,7 @@
 package com.partaloski.common.domain;
 
 import static com.partaloski.common.utils.common.LoggerStringsContainer.*;
+import static java.util.Objects.isNull;
 
 import com.partaloski.user.model.user.UserRegistrationModel;
 
@@ -61,6 +62,25 @@ public class User extends PanacheEntityBase {
         }
 
         return user;
+    }
+
+    @Transactional
+    public static void setFamilyForUser(User user, Family family){
+        user.setFamily(family);
+        user.persist();
+    }
+
+    @Transactional
+    public static void deleteUserFamilyAndFamily(User user, List<User> usersWithFamily){
+        var family = user.getFamily();
+        if(!isNull(user.family)){
+            user.setFamily(null);
+            user.persistAndFlush();
+        }
+
+        if(usersWithFamily.size() <= 1){
+            family.delete();
+        }
     }
 
     public static Optional<User> findUserByEmailOrUsername(String user) {

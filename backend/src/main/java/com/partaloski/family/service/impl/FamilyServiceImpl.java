@@ -8,6 +8,7 @@ import static java.util.Objects.isNull;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partaloski.common.domain.Family;
+import com.partaloski.common.domain.User;
 import com.partaloski.common.exception.NotFoundException;
 import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.service.JwtService;
@@ -47,13 +48,11 @@ public class FamilyServiceImpl implements FamilyService {
         FamilyValidator.validateFamily(familyRequestModel);
 
         var family = Family.createFamily(familyRequestModel);
-
         var user = userService.findUserByToken(token);
 
         clearUserFamily(token);
 
-        user.setFamily(family);
-        user.persist();
+        User.setFamilyForUser(user, family);
 
         return FamilyMapper.mapToModel(family);
     }
@@ -64,8 +63,9 @@ public class FamilyServiceImpl implements FamilyService {
         var user = userService.findUserByToken(token);
         var family = findByCode(code);
 
-        user.setFamily(family);
-        user.persist();
+        clearUserFamily(token);
+
+        User.setFamilyForUser(user, family);
     }
 
     @Override
@@ -73,20 +73,7 @@ public class FamilyServiceImpl implements FamilyService {
         var user = userService.findUserByToken(token);
         var familiesWithToken = userService.findUsersForUserFamily(token);
 
-        user.setFamily(null);
-        user.persist();
-
-        if(familiesWithToken.size() > 1){
-            user.getFamily().delete();
-        }
-    }
-
-    private Family findById(UUID id) throws NotFoundException {
-        return Family.findById(id)
-                .orElseThrow(
-                        () ->
-                                new NotFoundException(
-                                        String.format(NOT_FOUND_FAMILY_WITH_ID, id.toString())));
+        User.deleteUserFamilyAndFamily(user, familiesWithToken);
     }
 
     private Family findByCode(String code) throws NotFoundException {

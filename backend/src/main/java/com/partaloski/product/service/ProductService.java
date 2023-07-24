@@ -3,6 +3,7 @@ package com.partaloski.product.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.partaloski.common.domain.Product;
 import com.partaloski.common.exception.NotFoundException;
+import com.partaloski.common.exception.NotImplementedException;
 import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.model.common.FilterStatus;
 import com.partaloski.product.model.*;
@@ -18,7 +19,7 @@ public interface ProductService {
     List<ProductModel> findAllByNameLike(String query);
 
     List<ProductExpiryModel> getExpireItemsForUser(String token, FilterStatus filterStatus)
-            throws NotFoundException, JsonProcessingException;
+            throws NotFoundException, JsonProcessingException, NotImplementedException;
 
     List<ProductWishlistItemModel> getWishlistItemsForUser(String token, FilterStatus filterStatus)
             throws NotFoundException, JsonProcessingException;

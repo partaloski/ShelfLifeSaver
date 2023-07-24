@@ -21,6 +21,10 @@ public class CommonExceptionConstants {
     public static final String RUNTIME_AUTH_HANDLER_FAILED =
             "ApiAuthorizationHandler threw an exception!";
 
+    // NotImplementedException
+    public static final String NOT_IMPLEMENTED_EXPIRY_STATUS =
+            "FindAllForUser not implemented %s";
+
     // BadRequestException
     public static final String BAD_REQUEST_TOKEN_NOT_VALID = "The provided token is not valid.";
     public static final String BAD_REQUEST_USER_FAILED_AUTHORIZATION =

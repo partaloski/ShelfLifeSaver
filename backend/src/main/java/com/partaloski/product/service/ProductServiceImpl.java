@@ -7,6 +7,7 @@ import com.partaloski.common.domain.Product;
 import com.partaloski.common.domain.ProductExpiry;
 import com.partaloski.common.domain.ProductWishlistItem;
 import com.partaloski.common.exception.NotFoundException;
+import com.partaloski.common.exception.NotImplementedException;
 import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.model.common.FilterStatus;
 import com.partaloski.manufacturer.service.ManufacturerService;
@@ -67,7 +68,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public List<ProductExpiryModel> getExpireItemsForUser(String token, FilterStatus filterStatus)
-            throws NotFoundException, JsonProcessingException {
+            throws NotFoundException, JsonProcessingException, NotImplementedException {
         var user = userService.findUserByToken(token);
 
         var expiryList = ProductExpiry.findAllForUserAndFamily(user, filterStatus);

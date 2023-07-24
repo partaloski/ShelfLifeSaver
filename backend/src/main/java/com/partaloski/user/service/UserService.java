@@ -2,7 +2,6 @@ package com.partaloski.user.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.partaloski.auth.model.auth.TokenResponseContext;
-import com.partaloski.common.domain.Family;
 import com.partaloski.common.domain.User;
 import com.partaloski.common.exception.AlreadyExistsException;
 import com.partaloski.common.exception.BadRequestException;
@@ -27,8 +26,6 @@ public interface UserService {
 
     TokenResponseContext refreshToken(String token)
             throws BadRequestException, JsonProcessingException, NotFoundException;
-
-    void setFamilyForUser(UUID userId, Family family) throws NotFoundException;
 
     User findUserByToken(String token) throws JsonProcessingException, NotFoundException;
 

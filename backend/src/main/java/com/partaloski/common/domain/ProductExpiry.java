@@ -1,7 +1,9 @@
 package com.partaloski.common.domain;
 
+import static com.partaloski.common.utils.common.CommonExceptionConstants.NOT_IMPLEMENTED_EXPIRY_STATUS;
 import static java.util.Objects.isNull;
 
+import com.partaloski.common.exception.NotImplementedException;
 import com.partaloski.common.model.common.FilterStatus;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
@@ -27,6 +29,14 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@NamedQueries({
+        @NamedQuery(name="ProductExpiry.getAllExpiriesForUser", query="select pe from ProductExpiry pe where pe.user = :user"),
+        @NamedQuery(name="ProductExpiry.getAllActiveExpiriesForUser", query="select pe from ProductExpiry pe where pe.user = :user and pe.expiryDate >= current_date"),
+        @NamedQuery(name="ProductExpiry.getAllExpiredExpiriesForUser", query="select pe from ProductExpiry pe where pe.user = :user and pe.expiryDate < current_date"),
+        @NamedQuery(name="ProductExpiry.getAllExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u = :user and (pe.user.id = pe.user.id or pe.user.id = u.id)"),
+        @NamedQuery(name="ProductExpiry.getAllActiveExpiriesForUserWithFamilyByStatus", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u = :user and pe.expiryDate >= current_date and (pe.user.id = pe.user.id or pe.user.id = u.id)"),
+        @NamedQuery(name="ProductExpiry.getAllExpiredExpiriesForUserWithFamilyByStatus", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u = :user and pe.expiryDate < current_date and (pe.user.id = pe.user.id or pe.user.id = u.id)")
+})
 public class ProductExpiry extends PanacheEntityBase {
     @Id UUID id;
 
@@ -45,40 +55,40 @@ public class ProductExpiry extends PanacheEntityBase {
         return find("id", id).singleResultOptional();
     }
 
-    private static List<ProductExpiry> findAllForUser(User user, FilterStatus status) {
-        String filter =
-                " and pe.expiry_date "
-                        + (FilterStatus.ACTIVE.equals(status) ? ">=" : "<")
-                        + " current_date()";
-
-        return list(
-                "select pe "
-                        + "from ProductExpiry pe "
-                        + "where pe.user_id = :user_id"
-                        + (FilterStatus.ALL.equals(status) ? "" : filter),
-                Parameters.with(":user_id", user.getId()));
+    private static List<ProductExpiry> findAllForUser(User user, FilterStatus status) throws NotImplementedException {
+        switch (status.name()){
+            case "ALL" -> {
+                return list("#ProductExpiry.getAllExpiriesForUser", Parameters.with("user", user));
+            }
+            case "ACTIVE" -> {
+                return list("#ProductExpiry.getAllActiveExpiriesForUser", Parameters.with("user", user));
+            }
+            case "EXPIRED" -> {
+                return list("#ProductExpiry.getAllExpiredExpiriesForUser", Parameters.with("user", user));
+            }
+            default ->
+                throw new NotImplementedException(String.format(NOT_IMPLEMENTED_EXPIRY_STATUS, status.name()));
+        }
     }
 
-    public static List<ProductExpiry> findAllForUserAndFamily(User user, FilterStatus status) {
+    public static List<ProductExpiry> findAllForUserAndFamily(User user, FilterStatus status) throws NotImplementedException {
         if (isNull(user.getFamily())) {
             return findAllForUser(user, status);
         }
 
-        String filter =
-                " and pe.expiry_date "
-                        + (FilterStatus.ACTIVE.equals(status) ? ">=" : "<")
-                        + " current_date()";
-
-        return list(
-                "select pe "
-                        + "from User u "
-                        + "left join Family f on f.id = u.family_id "
-                        + "left join User fm on fm.family_id = f.id and fm.id != u.id "
-                        + "left join ProductExpiry pe on pe.user_id = u.id or pe.user_id = fm.id "
-                        + "where u.id = :id"
-                        + (FilterStatus.ALL.equals(status) ? "" : filter),
-                Parameters.with(":id", user.getId()),
-                Sort.by("expiry_date"));
+        switch (status.name()){
+            case "ALL" -> {
+                return list("#ProductExpiry.getAllExpiriesForUserWithFamily", Parameters.with("user", user));
+            }
+            case "ACTIVE" -> {
+                return list("#ProductExpiry.getAllActiveExpiriesForUserWithFamily", Parameters.with("user", user));
+            }
+            case "EXPIRED" -> {
+                return list("#ProductExpiry.getAllExpiredExpiriesForUserWithFamily", Parameters.with("user", user));
+            }
+            default ->
+                throw new NotImplementedException(String.format(NOT_IMPLEMENTED_EXPIRY_STATUS, status.name()));
+        }
     }
 
     @Transactional

@@ -28,6 +28,12 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
+@NamedQueries({
+        @NamedQuery(name="ProductWishlistItem.getAllWishlistItemsForUser", query="select pw from ProductWishlistItem pw where pw.user = :user"),
+        @NamedQuery(name="ProductWishlistItem.getAllWishlistItemsForUserByStatus", query="select pw from ProductWishlistItem pw where pw.user = :user and pw.status = :status"),
+        @NamedQuery(name="ProductWishlistItem.getAllWishlistItemsForUserWithFamily", query="select pw from ProductWishlistItem pw left join Family f on f.id = pw.user.family.id left join User u on u.family.id = f.id where u = :user and (pw.user.id = pw.user.id or pw.user.id = u.id)"),
+        @NamedQuery(name="ProductWishlistItem.getAllWishlistItemsForUserWithFamilyByStatus", query="select pw from ProductWishlistItem pw left join Family f on f.id = pw.user.family.id left join User u on u.family.id = f.id where u = :user and pw.status = :status and (pw.user.id = pw.user.id or pw.user.id = u.id)")
+})
 public class ProductWishlistItem extends PanacheEntityBase {
     @Id UUID id;
 
@@ -49,16 +55,10 @@ public class ProductWishlistItem extends PanacheEntityBase {
     }
 
     private static List<ProductWishlistItem> findAllForUser(User user, FilterStatus filterStatus) {
-        String filter =
-                " and pw.status "
-                        + (FilterStatus.ACTIVE.equals(filterStatus) ? "= 'ACTIVE'" : "= 'DELETED'");
-
-        return list(
-                "select pw "
-                        + "from ProductWishlistItem pw "
-                        + "where pw.user_id = :user_id"
-                        + (FilterStatus.ALL.equals(filterStatus) ? "" : filter),
-                Parameters.with(":user_id", user.getId()));
+        if(FilterStatus.ALL.equals(filterStatus)){
+            return list("ProductWishlistItem.getAllWishlistItemsForUserWithFamily", Parameters.with("user", user));
+        }
+        return list("ProductWishlistItem.getAllWishlistItemsForUserWithFamilyByStatus", Parameters.with("user", user).and("status", filterStatus));
     }
 
     public static List<ProductWishlistItem> findAllForUserAndFamily(
@@ -67,19 +67,10 @@ public class ProductWishlistItem extends PanacheEntityBase {
             return findAllForUser(user, filterStatus);
         }
 
-        String filter =
-                " and pw.status "
-                        + (FilterStatus.ACTIVE.equals(filterStatus) ? "= 'ACTIVE'" : "= 'DELETED'");
-
-        return list(
-                "select pw "
-                        + "from User u "
-                        + " left join Family f on f.id = u.family_id "
-                        + "left join User fm on fm.family_id = f.id and fm.id != u.id "
-                        + "left join ProductWishlistItem pw on pw.user_id = u.id or pw.user_id = fm.id "
-                        + "where u.id = :id"
-                        + (FilterStatus.ALL.equals(filterStatus) ? "" : filter),
-                Parameters.with(":id", user.getId()));
+        if(FilterStatus.ALL.equals(filterStatus)){
+            return list("ProductWishlistItem.getAllWishlistItemsForUser", Parameters.with("user", user));
+        }
+        return list("ProductWishlistItem.getAllWishlistItemsForUserByStatus", Parameters.with("user", user).and("status", filterStatus));
     }
 
     @Transactional

@@ -91,15 +91,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void setFamilyForUser(UUID userId, Family family) throws NotFoundException {
-        var user = findById(userId);
-
-        user.setFamily(family);
-
-        user.persist();
-    }
-
-    @Override
     public User findUserByToken(String token) throws JsonProcessingException, NotFoundException {
         DecodedJWT decodedJWT = authService.decodeToken(token);
 
