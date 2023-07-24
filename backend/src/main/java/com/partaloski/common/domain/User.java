@@ -76,10 +76,10 @@ public class User extends PanacheEntityBase {
         if(!isNull(user.family)){
             user.setFamily(null);
             user.persistAndFlush();
-        }
 
-        if(usersWithFamily.size() <= 1){
-            family.delete();
+            if(usersWithFamily.size() <= 1){
+                family.delete();
+            }
         }
     }
 

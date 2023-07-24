@@ -71,7 +71,7 @@ public class Family extends PanacheEntityBase {
                         .name(familyRequestModel.getName())
                         .build();
 
-        family.persist();
+        family.persistAndFlush();
 
         return family;
     }

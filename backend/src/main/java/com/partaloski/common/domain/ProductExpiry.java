@@ -30,12 +30,12 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 @NamedQueries({
-        @NamedQuery(name="ProductExpiry.getAllExpiriesForUser", query="select pe from ProductExpiry pe where pe.user = :user"),
-        @NamedQuery(name="ProductExpiry.getAllActiveExpiriesForUser", query="select pe from ProductExpiry pe where pe.user = :user and pe.expiryDate >= current_date"),
-        @NamedQuery(name="ProductExpiry.getAllExpiredExpiriesForUser", query="select pe from ProductExpiry pe where pe.user = :user and pe.expiryDate < current_date"),
-        @NamedQuery(name="ProductExpiry.getAllExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u = :user and (pe.user.id = pe.user.id or pe.user.id = u.id)"),
-        @NamedQuery(name="ProductExpiry.getAllActiveExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u = :user and pe.expiryDate >= current_date and (pe.user.id = pe.user.id or pe.user.id = u.id)"),
-        @NamedQuery(name="ProductExpiry.getAllExpiredExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u = :user and pe.expiryDate < current_date and (pe.user.id = pe.user.id or pe.user.id = u.id)")
+        @NamedQuery(name="ProductExpiry.getAllExpiriesForUser", query="select pe from ProductExpiry pe where pe.user.id = :user"),
+        @NamedQuery(name="ProductExpiry.getAllActiveExpiriesForUser", query="select pe from ProductExpiry pe where pe.user.id = :user and pe.expiryDate >= current_date"),
+        @NamedQuery(name="ProductExpiry.getAllExpiredExpiriesForUser", query="select pe from ProductExpiry pe where pe.user.id = :user and pe.expiryDate < current_date"),
+        @NamedQuery(name="ProductExpiry.getAllExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u.id = :user and (pe.user.id = pe.user.id or pe.user.id = u.id)"),
+        @NamedQuery(name="ProductExpiry.getAllActiveExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u.id = :user and pe.expiryDate >= current_date and (pe.user.id = pe.user.id or pe.user.id = u.id)"),
+        @NamedQuery(name="ProductExpiry.getAllExpiredExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u.id = :user and pe.expiryDate < current_date and (pe.user.id = pe.user.id or pe.user.id = u.id)")
 })
 public class ProductExpiry extends PanacheEntityBase {
     @Id UUID id;
@@ -58,13 +58,13 @@ public class ProductExpiry extends PanacheEntityBase {
     private static List<ProductExpiry> findAllForUser(User user, FilterStatus status) throws NotImplementedException {
         switch (status.name()){
             case "ALL" -> {
-                return list("#ProductExpiry.getAllExpiriesForUser", Parameters.with("user", user));
+                return list("#ProductExpiry.getAllExpiriesForUser", Parameters.with("user", user.getId()));
             }
             case "ACTIVE" -> {
-                return list("#ProductExpiry.getAllActiveExpiriesForUser", Parameters.with("user", user));
+                return list("#ProductExpiry.getAllActiveExpiriesForUser", Parameters.with("user", user.getId()));
             }
             case "EXPIRED" -> {
-                return list("#ProductExpiry.getAllExpiredExpiriesForUser", Parameters.with("user", user));
+                return list("#ProductExpiry.getAllExpiredExpiriesForUser", Parameters.with("user", user.getId()));
             }
             default ->
                 throw new NotImplementedException(String.format(NOT_IMPLEMENTED_EXPIRY_STATUS, status.name()));
@@ -78,13 +78,13 @@ public class ProductExpiry extends PanacheEntityBase {
 
         switch (status.name()){
             case "ALL" -> {
-                return list("#ProductExpiry.getAllExpiriesForUserWithFamily", Parameters.with("user", user));
+                return list("#ProductExpiry.getAllExpiriesForUserWithFamily", Parameters.with("user", user.getId()));
             }
             case "ACTIVE" -> {
-                return list("#ProductExpiry.getAllActiveExpiriesForUserWithFamily", Parameters.with("user", user));
+                return list("#ProductExpiry.getAllActiveExpiriesForUserWithFamily", Parameters.with("user", user.getId()));
             }
             case "EXPIRED" -> {
-                return list("#ProductExpiry.getAllExpiredExpiriesForUserWithFamily", Parameters.with("user", user));
+                return list("#ProductExpiry.getAllExpiredExpiriesForUserWithFamily", Parameters.with("user", user.getId()));
             }
             default ->
                 throw new NotImplementedException(String.format(NOT_IMPLEMENTED_EXPIRY_STATUS, status.name()));
