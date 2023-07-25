@@ -56,9 +56,9 @@ public class ProductWishlistItem extends PanacheEntityBase {
 
     private static List<ProductWishlistItem> findAllForUser(User user, FilterStatus filterStatus) {
         if(FilterStatus.ALL.equals(filterStatus)){
-            return list("ProductWishlistItem.getAllWishlistItemsForUserWithFamily", Parameters.with("user", user.getId()));
+            return list("ProductWishlistItem.getAllWishlistItemsForUserWithFamily", Parameters.with("user", user.getId()).map());
         }
-        return list("ProductWishlistItem.getAllWishlistItemsForUserWithFamilyByStatus", Parameters.with("user", user.getId()).and("status", filterStatus));
+        return list("ProductWishlistItem.getAllWishlistItemsForUserWithFamilyByStatus", Parameters.with("user", user.getId()).and("status", filterStatus).map());
     }
 
     public static List<ProductWishlistItem> findAllForUserAndFamily(
@@ -68,9 +68,9 @@ public class ProductWishlistItem extends PanacheEntityBase {
         }
 
         if(FilterStatus.ALL.equals(filterStatus)){
-            return list("ProductWishlistItem.getAllWishlistItemsForUser", Parameters.with("user", user.getId()));
+            return list("ProductWishlistItem.getAllWishlistItemsForUser", Parameters.with("user", user.getId()).map());
         }
-        return list("ProductWishlistItem.getAllWishlistItemsForUserByStatus", Parameters.with("user", user.getId()).and("status", filterStatus));
+        return list("ProductWishlistItem.getAllWishlistItemsForUserByStatus", Parameters.with("user", user.getId()).and("status", filterStatus).map());
     }
 
     @Transactional

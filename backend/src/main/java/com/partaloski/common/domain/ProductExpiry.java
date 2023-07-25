@@ -58,13 +58,13 @@ public class ProductExpiry extends PanacheEntityBase {
     private static List<ProductExpiry> findAllForUser(User user, FilterStatus status) throws NotImplementedException {
         switch (status.name()){
             case "ALL" -> {
-                return list("#ProductExpiry.getAllExpiriesForUser", Parameters.with("user", user.getId()));
+                return list("#ProductExpiry.getAllExpiriesForUser", Parameters.with("user", user.getId()).map());
             }
             case "ACTIVE" -> {
-                return list("#ProductExpiry.getAllActiveExpiriesForUser", Parameters.with("user", user.getId()));
+                return list("#ProductExpiry.getAllActiveExpiriesForUser", Parameters.with("user", user.getId()).map());
             }
             case "EXPIRED" -> {
-                return list("#ProductExpiry.getAllExpiredExpiriesForUser", Parameters.with("user", user.getId()));
+                return list("#ProductExpiry.getAllExpiredExpiriesForUser", Parameters.with("user", user.getId()).map());
             }
             default ->
                 throw new NotImplementedException(String.format(NOT_IMPLEMENTED_EXPIRY_STATUS, status.name()));
@@ -78,13 +78,13 @@ public class ProductExpiry extends PanacheEntityBase {
 
         switch (status.name()){
             case "ALL" -> {
-                return list("#ProductExpiry.getAllExpiriesForUserWithFamily", Parameters.with("user", user.getId()));
+                return list("#ProductExpiry.getAllExpiriesForUserWithFamily", Parameters.with("user", user.getId()).map());
             }
             case "ACTIVE" -> {
-                return list("#ProductExpiry.getAllActiveExpiriesForUserWithFamily", Parameters.with("user", user.getId()));
+                return list("#ProductExpiry.getAllActiveExpiriesForUserWithFamily", Parameters.with("user", user.getId()).map());
             }
             case "EXPIRED" -> {
-                return list("#ProductExpiry.getAllExpiredExpiriesForUserWithFamily", Parameters.with("user", user.getId()));
+                return list("#ProductExpiry.getAllExpiredExpiriesForUserWithFamily", Parameters.with("user", user.getId()).map());
             }
             default ->
                 throw new NotImplementedException(String.format(NOT_IMPLEMENTED_EXPIRY_STATUS, status.name()));
