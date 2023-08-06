@@ -55,21 +55,29 @@ public class FamilyServiceImpl implements FamilyService {
     }
 
     @Override
+    @Transactional
     public void addUserToFamily(String token, String code)
             throws NotFoundException, JsonProcessingException {
+        clearUserFamily(token);
+
         var user = userService.findUserByToken(token);
-        var familiesWithToken = userService.findUsersForUserFamily(token);
         var family = findByCode(code);
 
-        User.deleteUserFamilyAndSetNewFamily(user, familiesWithToken, family);
+        User.setUserFamily(user, family);
     }
 
     @Override
+    @Transactional
     public void clearUserFamily(String token) throws NotFoundException, JsonProcessingException {
         var user = userService.findUserByToken(token);
+        var userFamily = user.getFamily();
         var familiesWithToken = userService.findUsersForUserFamily(token);
 
-        User.deleteUserFamilyAndFamily(user, familiesWithToken);
+        User.clearUserFamily(user);
+
+        if(familiesWithToken.size() > 1){
+            Family.deleteById(userFamily.getId());
+        }
     }
 
     private Family findByCode(String code) throws NotFoundException {
