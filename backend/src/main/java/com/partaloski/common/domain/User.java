@@ -78,14 +78,14 @@ public class User extends PanacheEntityBase {
     public static void deleteUserFamilyAndSetNewFamily(User user, List<User> usersWithFamily, Family newFamily){
         var family = user.getFamily();
 
+        user.setFamily(newFamily);
+        user.persist();
+
         if(!isNull(family)){
             if(usersWithFamily.size() <= 1){
                 family.delete();
             }
         }
-
-        user.setFamily(newFamily);
-        user.persistAndFlush();
     }
 
     public static Optional<User> findUserByEmailOrUsername(String user) {
