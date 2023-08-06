@@ -75,7 +75,7 @@ public class FamilyServiceImpl implements FamilyService {
 
         User.clearUserFamily(user);
 
-        if(familiesWithToken.size() == 1){
+        if(familiesWithToken.size() == 1 && !isNull(userFamily)){
             Family.deleteById(userFamily.getId());
         }
     }
