@@ -74,6 +74,7 @@ public class User extends PanacheEntityBase {
         deleteUserFamilyAndSetNewFamily(user, usersWithFamily, null);
     }
 
+    @Transactional
     public static void deleteUserFamilyAndSetNewFamily(User user, List<User> usersWithFamily, Family newFamily){
         var family = user.getFamily();
 
