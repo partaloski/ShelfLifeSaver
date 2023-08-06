@@ -53,10 +53,6 @@ public class User extends PanacheEntityBase {
     @Column(name = "family_id")
     UUID familyId;
 
-    //    @ManyToOne
-    //    @JoinColumn(name = "family_id")
-    //    Family family;
-
     private static final Logger logger = LoggerFactory.getLogger(User.class);
 
     public static Optional<User> findUserById(UUID id) {

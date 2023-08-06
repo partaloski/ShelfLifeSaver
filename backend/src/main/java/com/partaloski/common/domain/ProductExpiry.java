@@ -33,9 +33,9 @@ import java.util.UUID;
         @NamedQuery(name="ProductExpiry.getAllExpiriesForUser", query="select pe from ProductExpiry pe where pe.user.id = :user"),
         @NamedQuery(name="ProductExpiry.getAllActiveExpiriesForUser", query="select pe from ProductExpiry pe where pe.user.id = :user and pe.expiryDate >= current_date"),
         @NamedQuery(name="ProductExpiry.getAllExpiredExpiriesForUser", query="select pe from ProductExpiry pe where pe.user.id = :user and pe.expiryDate < current_date"),
-        @NamedQuery(name="ProductExpiry.getAllExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u.id = :user and (pe.user.id = pe.user.id or pe.user.id = u.id)"),
-        @NamedQuery(name="ProductExpiry.getAllActiveExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u.id = :user and pe.expiryDate >= current_date and (pe.user.id = pe.user.id or pe.user.id = u.id)"),
-        @NamedQuery(name="ProductExpiry.getAllExpiredExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.family.id left join User u on u.family.id = f.id where u.id = :user and pe.expiryDate < current_date and (pe.user.id = pe.user.id or pe.user.id = u.id)")
+        @NamedQuery(name="ProductExpiry.getAllExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.familyId left join User u on u.familyId = f.id where u.id = :user and (pe.user.id = pe.user.id or pe.user.id = u.id)"),
+        @NamedQuery(name="ProductExpiry.getAllActiveExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.familyId left join User u on u.familyId = f.id where u.id = :user and pe.expiryDate >= current_date and (pe.user.id = pe.user.id or pe.user.id = u.id)"),
+        @NamedQuery(name="ProductExpiry.getAllExpiredExpiriesForUserWithFamily", query="select pe from ProductExpiry pe left join Family f on f.id = pe.user.familyId left join User u on u.familyId = f.id where u.id = :user and pe.expiryDate < current_date and (pe.user.id = pe.user.id or pe.user.id = u.id)")
 })
 public class ProductExpiry extends PanacheEntityBase {
     @Id UUID id;
