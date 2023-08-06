@@ -70,11 +70,15 @@ public class User extends PanacheEntityBase {
         user.persist();
     }
 
-    @Transactional
     public static void deleteUserFamilyAndFamily(User user, List<User> usersWithFamily){
+        deleteUserFamilyAndSetNewFamily(user, usersWithFamily, null);
+    }
+
+    @Transactional
+    public static void deleteUserFamilyAndSetNewFamily(User user, List<User> usersWithFamily, Family newFamily){
         var family = user.getFamily();
-        if(!isNull(user.family)){
-            user.setFamily(null);
+        if(!isNull(family)){
+            user.setFamily(newFamily);
             user.persistAndFlush();
 
             if(usersWithFamily.size() <= 1){

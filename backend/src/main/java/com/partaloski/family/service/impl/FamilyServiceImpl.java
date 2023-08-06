@@ -61,11 +61,10 @@ public class FamilyServiceImpl implements FamilyService {
     public void addUserToFamily(String token, String code)
             throws NotFoundException, JsonProcessingException {
         var user = userService.findUserByToken(token);
+        var familiesWithToken = userService.findUsersForUserFamily(token);
         var family = findByCode(code);
 
-        clearUserFamily(token);
-
-        User.setFamilyForUser(user, family);
+        User.deleteUserFamilyAndSetNewFamily(user, familiesWithToken, family);
     }
 
     @Override
