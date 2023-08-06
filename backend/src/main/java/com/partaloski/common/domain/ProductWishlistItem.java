@@ -63,7 +63,7 @@ public class ProductWishlistItem extends PanacheEntityBase {
 
     public static List<ProductWishlistItem> findAllForUserAndFamily(
             User user, FilterStatus filterStatus) {
-        if (isNull(user.getFamily())) {
+        if (isNull(user.getFamilyId())) {
             return findAllForUser(user, filterStatus);
         }
 

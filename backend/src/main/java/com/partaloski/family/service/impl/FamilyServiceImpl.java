@@ -23,8 +23,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
-import java.util.UUID;
-
 @ApplicationScoped
 public class FamilyServiceImpl implements FamilyService {
     @Inject JwtService jwtService;
@@ -38,7 +36,18 @@ public class FamilyServiceImpl implements FamilyService {
             throws JsonProcessingException, NotFoundException {
         var user = userService.findUserByToken(token);
 
-        return isNull(user.getFamily()) ? null : FamilyMapper.mapToModel(user.getFamily());
+        var family =
+                !isNull(user.getFamilyId())
+                        ? Family.findById(user.getFamilyId())
+                                .orElseThrow(
+                                        () ->
+                                                new NotFoundException(
+                                                        String.format(
+                                                                NOT_FOUND_FAMILY_WITH_ID,
+                                                                user.getFamilyId())))
+                        : null;
+
+        return isNull(family) ? null : FamilyMapper.mapToModel(family);
     }
 
     @Override

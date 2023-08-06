@@ -72,7 +72,7 @@ public class ProductExpiry extends PanacheEntityBase {
     }
 
     public static List<ProductExpiry> findAllForUserAndFamily(User user, FilterStatus status) throws NotImplementedException {
-        if (isNull(user.getFamily())) {
+        if (isNull(user.getFamilyId())) {
             return findAllForUser(user, status);
         }
 

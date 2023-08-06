@@ -12,6 +12,7 @@ public class ExceptionStringsContainer {
     public static final String NOT_VALID_PRODUCT_WISHLIST_ITEM_NOT_USER_S =
             "The wishlist item does not belong to user or their family";
     public static final String NOT_FOUND_PRODUCT_BY_ID = "Product with ID \"%s\" does not exist.";
+    public static final String NOT_FOUND_FAMILY_BY_ID = "Family with ID \"%s\" does not exist.";
     public static final String NOT_FOUND_PRODUCT_EXPIRY_BY_ID =
             "Product expiry with ID \"%s\" does not exist.";
     public static final String NOT_FOUND_PRODUCT_WISHLIST_BY_ID =
