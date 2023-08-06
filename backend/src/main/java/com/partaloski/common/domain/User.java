@@ -48,6 +48,9 @@ public class User extends PanacheEntityBase {
     @Column(name = "is_disabled")
     Boolean isDisabled;
 
+    @Column(name="family_id")
+    UUID familyId;
+
     @ManyToOne
     @JoinColumn(name = "family_id")
     Family family;
@@ -78,7 +81,7 @@ public class User extends PanacheEntityBase {
     public static void deleteUserFamilyAndSetNewFamily(User user, List<User> usersWithFamily, Family newFamily){
         var family = user.getFamily();
 
-        user.setFamily(newFamily);
+        user.setFamilyId(isNull(newFamily) ? null : newFamily.getId());
         user.persist();
 
         if(!isNull(family) && usersWithFamily.size() <= 1){
