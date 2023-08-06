@@ -58,11 +58,14 @@ public class FamilyServiceImpl implements FamilyService {
     @Transactional
     public void addUserToFamily(String token, String code)
             throws NotFoundException, JsonProcessingException {
-        clearUserFamily(token);
-
         var user = userService.findUserByToken(token);
         var family = findByCode(code);
 
+        if(!isNull(user.getFamily()) && user.getFamily().getId().equals(family.getId())){
+            return;
+        }
+
+        clearUserFamily(token);
         User.setUserFamily(user, family);
     }
 
