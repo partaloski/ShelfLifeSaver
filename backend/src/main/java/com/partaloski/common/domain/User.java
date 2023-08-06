@@ -1,8 +1,6 @@
 package com.partaloski.common.domain;
 
 import static com.partaloski.common.utils.common.LoggerStringsContainer.*;
-import static com.partaloski.product.utils.constants.ExceptionStringsContainer.NOT_FOUND_FAMILY_BY_ID;
-
 import static java.util.Objects.isNull;
 
 import com.partaloski.user.model.user.UserRegistrationModel;
@@ -13,7 +11,6 @@ import io.quarkus.runtime.annotations.RegisterForReflection;
 
 import jakarta.persistence.*;
 import jakarta.transaction.Transactional;
-import jakarta.ws.rs.NotFoundException;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -35,7 +32,8 @@ import java.util.UUID;
 @Builder
 @RegisterForReflection(targets = {UUID[].class})
 public class User extends PanacheEntityBase {
-    @Id UUID id;
+    @Id
+    UUID id;
     String username;
     String email;
 
@@ -50,8 +48,9 @@ public class User extends PanacheEntityBase {
     @Column(name = "is_disabled")
     Boolean isDisabled;
 
-    @Column(name = "family_id")
-    UUID familyId;
+    @ManyToOne
+    @JoinColumn(name = "family_id")
+    Family family;
 
     private static final Logger logger = LoggerFactory.getLogger(User.class);
 
@@ -66,31 +65,22 @@ public class User extends PanacheEntityBase {
     }
 
     @Transactional
-    public static void setFamilyForUser(User user, Family family) {
-        user.setFamilyId(family.getId());
+    public static void setFamilyForUser(User user, Family family){
+        user.setFamily(family);
         user.persist();
     }
 
-    public static void deleteUserFamilyAndFamily(User user, List<User> usersWithFamily) {
+    public static void deleteUserFamilyAndFamily(User user, List<User> usersWithFamily){
         deleteUserFamilyAndSetNewFamily(user, usersWithFamily, null);
     }
 
-    @Transactional
-    public static void deleteUserFamilyAndSetNewFamily(
-            User user, List<User> usersWithFamily, Family newFamily) {
-        var family =
-                Family.findById(user.getFamilyId())
-                        .orElseThrow(
-                                () ->
-                                        new NotFoundException(
-                                                String.format(
-                                                        NOT_FOUND_FAMILY_BY_ID,
-                                                        user.getFamilyId())));
+    public static void deleteUserFamilyAndSetNewFamily(User user, List<User> usersWithFamily, Family newFamily){
+        var family = user.getFamily();
 
-        user.setFamilyId(isNull(newFamily) ? null : newFamily.getId());
-        user.persist();
+        user.setFamily(newFamily);
+        user.persistAndFlush();
 
-        if (!isNull(family) && usersWithFamily.size() <= 1) {
+        if(!isNull(family) && usersWithFamily.size() <= 1){
             family.delete();
         }
     }
@@ -127,7 +117,7 @@ public class User extends PanacheEntityBase {
                         .username(userRegistrationModel.getUsername())
                         .email(userRegistrationModel.getEmail())
                         .password(encryptedPassword)
-                        .familyId(null)
+                        .family(null)
                         .isDisabled(false)
                         .build();
 
@@ -137,7 +127,7 @@ public class User extends PanacheEntityBase {
         return user;
     }
 
-    public static List<User> findAllByFamily(UUID familyId) {
-        return list("familyId", familyId);
+    public static List<User> findAllByFamily(Family family) {
+        return list("family", family);
     }
 }

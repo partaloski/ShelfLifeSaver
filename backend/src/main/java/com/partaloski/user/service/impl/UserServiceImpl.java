@@ -109,10 +109,10 @@ public class UserServiceImpl implements UserService {
             throws NotFoundException, JsonProcessingException {
         var user = findUserByToken(token);
 
-        if (isNull(user.getFamilyId())) {
+        if (isNull(user.getFamily())) {
             return Collections.singletonList(user);
         }
 
-        return User.findAllByFamily(user.getFamilyId());
+        return User.findAllByFamily(user.getFamily());
     }
 }

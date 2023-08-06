@@ -1,7 +1,6 @@
 package com.partaloski.family.service.impl;
 
 import static com.partaloski.family.utils.constants.ExceptionStringsConstants.NOT_FOUND_FAMILY_WITH_CODE;
-import static com.partaloski.family.utils.constants.ExceptionStringsConstants.NOT_FOUND_FAMILY_WITH_ID;
 
 import static java.util.Objects.isNull;
 
@@ -36,18 +35,7 @@ public class FamilyServiceImpl implements FamilyService {
             throws JsonProcessingException, NotFoundException {
         var user = userService.findUserByToken(token);
 
-        var family =
-                !isNull(user.getFamilyId())
-                        ? Family.findById(user.getFamilyId())
-                                .orElseThrow(
-                                        () ->
-                                                new NotFoundException(
-                                                        String.format(
-                                                                NOT_FOUND_FAMILY_WITH_ID,
-                                                                user.getFamilyId())))
-                        : null;
-
-        return isNull(family) ? null : FamilyMapper.mapToModel(family);
+        return isNull(user.getFamily()) ? null : FamilyMapper.mapToModel(user.getFamily());
     }
 
     @Override
