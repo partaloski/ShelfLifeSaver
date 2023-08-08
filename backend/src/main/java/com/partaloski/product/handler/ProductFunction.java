@@ -46,7 +46,7 @@ public class ProductFunction {
         try{
             var token = request.getHeaders().get(AUTHORIZATION_HEADER);
             var body = !isNull(request.getBody()) ? objectMapper.readTree(request.getBody()) : null;
-            var path = request.getPath();
+            var path = request.getResource();
             var method = request.getHttpMethod();
 
             switch(path){
