@@ -1,6 +1,7 @@
 package com.partaloski.common.utils.mapper;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.partaloski.common.exception.*;
 import com.partaloski.common.model.common.HttpStatus;
 import com.partaloski.common.model.function.FunctionResponse;
@@ -14,8 +15,17 @@ public class FunctionResponseMapper {
     private FunctionResponseMapper() {
         throw new IllegalStateException(ILLEGAL_UTILITY_CLASS_INITIALIZATION);
     }
-    private static final ObjectMapper objectMapper = new ObjectMapper();
+    private static final ObjectMapper objectMapper = getObjectMapper();
+
+    private static ObjectMapper getObjectMapper() {
+        var objectMapper = new ObjectMapper();
+
+        objectMapper.registerModule(new JavaTimeModule());
+
+        return objectMapper;
+    }
     private static final Logger logger = LoggerFactory.getLogger(FunctionResponseMapper.class);
+
     public static FunctionResponse ok(Object data){
         return FunctionResponse.builder()
                 .body(getBodyAsString(data))

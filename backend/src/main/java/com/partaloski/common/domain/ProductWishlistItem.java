@@ -31,8 +31,8 @@ import java.util.UUID;
 @NamedQueries({
         @NamedQuery(name="ProductWishlistItem.getAllWishlistItemsForUser", query="select pw from ProductWishlistItem pw where pw.user.id = :user"),
         @NamedQuery(name="ProductWishlistItem.getAllWishlistItemsForUserByStatus", query="select pw from ProductWishlistItem pw where pw.user.id = :user and pw.status = :status"),
-        @NamedQuery(name="ProductWishlistItem.getAllWishlistItemsForUserWithFamily", query="select pw from ProductWishlistItem pw left join Family f on f.id = pw.user.family.id left join User u on u.family.id = f.id where (pw.user.id = :user or pw.user.id = :user)"),
-        @NamedQuery(name="ProductWishlistItem.getAllWishlistItemsForUserWithFamilyByStatus", query="select pw from ProductWishlistItem pw left join Family f on f.id = pw.user.family.id left join User u on u.family.id = f.id where pw.status = :status and (pw.user.id = :user or pw.user.id = :user)")
+        @NamedQuery(name="ProductWishlistItem.getAllWishlistItemsForUserWithFamily", query="select pw from ProductWishlistItem pw left join User u on u.family.id = pw.user.family.id where (pw.user.id = :user or pw.user.id = u.id)"),
+        @NamedQuery(name="ProductWishlistItem.getAllWishlistItemsForUserWithFamilyByStatus", query="select pw from ProductWishlistItem pw left join User u on u.family.id = pw.user.family.id where pw.status = :status and (pw.user.id = :user or pw.user.id = u.id)")
 })
 public class ProductWishlistItem extends PanacheEntityBase {
     @Id UUID id;
