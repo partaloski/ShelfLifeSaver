@@ -95,6 +95,7 @@ public class ProductWishlistItem extends PanacheEntityBase {
                         .product(product)
                         .quantity(quantity)
                         .user(user)
+                        .status(FilterStatus.ACTIVE)
                         .build();
 
         wishlistItem.persist();
