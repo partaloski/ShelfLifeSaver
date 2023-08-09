@@ -93,7 +93,7 @@ Resources:
           Type: Api
           Properties:
             RestApiId: !Ref ProductsApiGateway
-            Path: /products/expiries
+            Path: /products/expiries/{id}
             Method: delete
         ProductsWishlistGet:
           Type: Api
@@ -111,7 +111,7 @@ Resources:
           Type: Api
           Properties:
             RestApiId: !Ref ProductsApiGateway
-            Path: /products/wishlist
+            Path: /products/wishlist/{id}
             Method: delete
 
   ProductsGetLambdaPermission:
@@ -172,7 +172,7 @@ Resources:
       Action: lambda:InvokeFunction
       FunctionName: !Ref ProductsFunction
       Principal: apigateway.amazonaws.com
-      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/DELETE/products/expiries
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/DELETE/products/expiries/{id}
 
   ProductsWishlistGetLambdaPermission:
     Type: "AWS::Lambda::Permission"
@@ -202,7 +202,7 @@ Resources:
       Action: lambda:InvokeFunction
       FunctionName: !Ref ProductsFunction
       Principal: apigateway.amazonaws.com
-      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/DELETE/products/wishlist
+      SourceArn: !Sub arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${ProductsApiGateway}/*/DELETE/products/wishlist/{id}
 
   ProductsApiGateway:
     Type: AWS::Serverless::Api
@@ -346,6 +346,30 @@ Resources:
                 httpMethod: "POST"
                 contentHandling: "CONVERT_TO_TEXT"
                 type: "aws_proxy"
+            options:
+              description: API Options for Products/Expiries
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'POST,GET,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          "/products/expiries/{id}":
             delete:
               description: Remove Product Expiry for User and Family
               produces:
@@ -375,7 +399,7 @@ Resources:
                   default:
                     statusCode: "200"
                     responseParameters:
-                      method.response.header.Access-Control-Allow-Methods: "'POST,GET,DELETE,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Methods: "'DELETE,OPTIONS'"
                       method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
                       method.response.header.Access-Control-Allow-Origin: "'*'"
                 requestTemplates:
@@ -439,6 +463,43 @@ Resources:
                     statusCode: "200"
                     responseParameters:
                       method.response.header.Access-Control-Allow-Methods: "'POST,GET,DELETE,OPTIONS'"
+                      method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
+                      method.response.header.Access-Control-Allow-Origin: "'*'"
+                requestTemplates:
+                  application/json: "{\"statusCode\": 200}"
+                passthroughBehavior: "when_no_match"
+                type: "mock"
+          "/products/wishlist/{id}":
+            delete:
+              description: Remove Product from Wishlist for User and Family
+              produces:
+                - "application/json"
+              security:
+                - products-api-authorizer: [ ]
+              x-amazon-apigateway-integration:
+                uri:
+                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
+                passthroughBehavior: "when_no_templates"
+                httpMethod: "POST"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+            options:
+              description: API Options for Products/Wishlist
+              responses:
+                "200":
+                  headers:
+                    Access-Control-Allow-Origin:
+                      type: "string"
+                    Access-Control-Allow-Methods:
+                      type: "string"
+                    Access-Control-Allow-Headers:
+                      type: "string"
+              x-amazon-apigateway-integration:
+                responses:
+                  default:
+                    statusCode: "200"
+                    responseParameters:
+                      method.response.header.Access-Control-Allow-Methods: "'DELETE,OPTIONS'"
                       method.response.header.Access-Control-Allow-Headers: "'Content-Type,X-Amz-Date,Authorization,X-Requested-With'"
                       method.response.header.Access-Control-Allow-Origin: "'*'"
                 requestTemplates:

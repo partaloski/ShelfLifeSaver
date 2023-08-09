@@ -17,5 +17,7 @@ public class Constants {
     public static final String PRODUCTS_PATH = "/products";
     public static final String PRODUCTS_BARCODE_PATH = "/products/{barcode}";
     public static final String PRODUCTS_EXPIRIES_PATH = "/products/expiries";
+    public static final String PRODUCTS_EXPIRIES_ID_PATH = "/products/expiries/{id}";
     public static final String PRODUCTS_WISHLIST_PATH = "/products/wishlist";
+    public static final String PRODUCTS_WISHLIST_ID_PATH = "/products/wishlist/{id}";
 }

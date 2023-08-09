@@ -114,8 +114,15 @@ public class ProductFunction {
 
                             return FunctionResponseMapper.created(id);
                         }
+                        default -> {
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                        }
+                    }
+                }
+                case PRODUCTS_EXPIRIES_ID_PATH -> {
+                    switch (method){
                         case HttpMethods.DELETE_METHOD -> {
-                            var id = UUID.fromString(body.get(PRODUCTS_EXPIRY_ID_PARAM).asText());
+                            var id = UUID.fromString(request.getPathParameters().get(PRODUCTS_EXPIRY_ID_PARAM));
 
                             productService.removeProductExpiry(token, id);
 
@@ -149,8 +156,15 @@ public class ProductFunction {
 
                             return FunctionResponseMapper.created(id);
                         }
+                        default -> {
+                            throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
+                        }
+                    }
+                }
+                case PRODUCTS_WISHLIST_ID_PATH -> {
+                    switch(method){
                         case HttpMethods.DELETE_METHOD -> {
-                            var id = UUID.fromString(body.get(PRODUCTS_WISHLIST_ID_PARAM).asText());
+                            var id = UUID.fromString(request.getPathParameters().get(PRODUCTS_WISHLIST_ID_PARAM));
 
                             productService.markProductAsRemovedFromWishlist(token, id);
 
