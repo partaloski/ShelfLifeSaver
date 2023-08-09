@@ -46,7 +46,7 @@ public class Manufacturer extends PanacheEntityBase {
     }
 
     @Transactional
-    public static void saveManufacturer(ManufacturerRequestModel requestModel, User user) {
+    public static Manufacturer saveManufacturer(ManufacturerRequestModel requestModel, User user) {
         Manufacturer manufacturer =
                 Manufacturer.builder()
                         .id(UUID.randomUUID())
@@ -55,5 +55,7 @@ public class Manufacturer extends PanacheEntityBase {
                         .build();
 
         manufacturer.persist();
+
+        return manufacturer;
     }
 }

@@ -40,12 +40,14 @@ public class ManufacturerServiceImpl implements ManufacturerService {
     }
 
     @Override
-    public void addManufacturer(String token, ManufacturerRequestModel manufacturerRequestModel)
+    public UUID addManufacturer(String token, ManufacturerRequestModel manufacturerRequestModel)
             throws NotValidException, NotFoundException, JsonProcessingException {
         ManufacturerValidator.validateManufacturer(manufacturerRequestModel);
 
         var user = userService.findUserByToken(token);
 
-        Manufacturer.saveManufacturer(manufacturerRequestModel, user);
+        var manufacturer = Manufacturer.saveManufacturer(manufacturerRequestModel, user);
+
+        return manufacturer.getId();
     }
 }

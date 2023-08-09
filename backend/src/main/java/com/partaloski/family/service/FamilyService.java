@@ -12,7 +12,7 @@ public interface FamilyService {
     FamilyModel createFamily(FamilyRequestModel familyRequestModel, String token)
             throws NotValidException, NotFoundException, JsonProcessingException;
 
-    void addUserToFamily(String token, String code)
+    FamilyModel addUserToFamily(String token, String code)
             throws NotFoundException, JsonProcessingException;
 
     void clearUserFamily(String token) throws NotFoundException, JsonProcessingException;

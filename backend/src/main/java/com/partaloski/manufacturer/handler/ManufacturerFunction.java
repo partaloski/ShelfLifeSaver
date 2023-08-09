@@ -73,10 +73,10 @@ public class ManufacturerFunction {
                                                             : null)
                                             .build();
 
-                            manufacturerService.addManufacturer(
+                            var id = manufacturerService.addManufacturer(
                                     request.getHeaders().get(AUTHORIZATION_HEADER),
                                     manufacturerRequestModel);
-                            return FunctionResponseMapper.ok(OK);
+                            return FunctionResponseMapper.created(id);
                         default:
                             throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }

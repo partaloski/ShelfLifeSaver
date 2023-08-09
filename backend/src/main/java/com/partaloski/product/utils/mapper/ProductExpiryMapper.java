@@ -5,7 +5,6 @@ import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGA
 import com.partaloski.common.domain.ProductExpiry;
 import com.partaloski.product.model.ProductExpiryModel;
 
-import java.time.LocalDate;
 import java.util.List;
 
 public class ProductExpiryMapper {
@@ -18,7 +17,7 @@ public class ProductExpiryMapper {
 
         return ProductExpiryModel.builder()
                 .id(expiry.getId())
-                .expiresAt(expiry.getExpiryDate().toLocalDate())
+                .expiryDate(expiry.getExpiryDate().toLocalDate())
                 .product(product)
                 .build();
     }

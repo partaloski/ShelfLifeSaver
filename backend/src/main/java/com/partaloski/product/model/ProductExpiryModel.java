@@ -18,5 +18,5 @@ import java.util.UUID;
 public class ProductExpiryModel {
     UUID id;
     ProductModel product;
-    LocalDate expiresAt;
+    LocalDate expiryDate;
 }

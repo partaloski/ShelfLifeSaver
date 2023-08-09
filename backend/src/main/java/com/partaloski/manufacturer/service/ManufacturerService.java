@@ -15,6 +15,6 @@ public interface ManufacturerService {
 
     List<ManufacturerModel> getAll(String nameParam);
 
-    void addManufacturer(String token, ManufacturerRequestModel manufacturerRequestModel)
+    UUID addManufacturer(String token, ManufacturerRequestModel manufacturerRequestModel)
             throws NotValidException, NotFoundException, JsonProcessingException;
 }

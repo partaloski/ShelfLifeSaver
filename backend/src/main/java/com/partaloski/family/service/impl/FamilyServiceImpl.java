@@ -56,17 +56,20 @@ public class FamilyServiceImpl implements FamilyService {
 
     @Override
     @Transactional
-    public void addUserToFamily(String token, String code)
+    public FamilyModel addUserToFamily(String token, String code)
             throws NotFoundException, JsonProcessingException {
         var user = userService.findUserByToken(token);
         var family = findByCode(code);
+        var familyModel = FamilyMapper.mapToModel(family);
 
         if(!isNull(user.getFamily()) && user.getFamily().getId().equals(family.getId())){
-            return;
+            return familyModel;
         }
 
         clearUserFamily(token);
         User.setUserFamily(user, family);
+
+        return familyModel;
     }
 
     @Override

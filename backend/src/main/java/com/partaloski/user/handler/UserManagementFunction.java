@@ -108,7 +108,7 @@ public class UserManagementFunction {
 
                             var userRegistrationId = userService.register(registrationModel);
 
-                            return FunctionResponseMapper.ok(userRegistrationId);
+                            return FunctionResponseMapper.created(userRegistrationId);
                         default:
                             throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }
