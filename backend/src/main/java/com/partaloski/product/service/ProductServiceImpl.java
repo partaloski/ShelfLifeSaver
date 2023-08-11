@@ -156,7 +156,7 @@ public class ProductServiceImpl implements ProductService {
                 familyUsers.stream()
                         .anyMatch(u -> u.getId().equals(itemUserId));
 
-        if (doesUserHavePermission) {
+        if (!doesUserHavePermission) {
             throw new NotValidException(NOT_VALID_PRODUCT_WISHLIST_ITEM_NOT_USER_S);
         }
 
