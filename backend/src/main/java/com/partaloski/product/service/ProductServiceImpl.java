@@ -22,6 +22,7 @@ import com.partaloski.user.service.UserService;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -114,6 +115,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    @Transactional
     public void removeProductExpiry(String token, UUID id)
             throws NotFoundException, JsonProcessingException, NotValidException {
         var expiry = findExpiryById(id);
