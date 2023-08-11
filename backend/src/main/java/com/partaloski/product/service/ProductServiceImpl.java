@@ -88,14 +88,16 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public UUID insertProduct(String token, ProductRequestModel productRequestModel)
+    public ProductModel insertProduct(String token, ProductRequestModel productRequestModel)
             throws NotFoundException, JsonProcessingException, NotValidException {
         ProductValidator.validateProduct(productRequestModel);
 
         var user = userService.findUserByToken(token);
         var manufacturer = manufacturerService.findById(productRequestModel.manufacturerId());
 
-        return Product.save(productRequestModel, manufacturer, user);
+        var product = Product.save(productRequestModel, manufacturer, user);
+
+        return ProductMapper.mapToModel(product);
     }
 
     @Override

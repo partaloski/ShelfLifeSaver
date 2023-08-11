@@ -64,7 +64,7 @@ public class Product extends PanacheEntityBase {
     }
 
     @Transactional
-    public static UUID save(
+    public static Product save(
             ProductRequestModel productRequestModel, Manufacturer manufacturer, User user) {
         var product =
                 Product.builder()
@@ -82,6 +82,6 @@ public class Product extends PanacheEntityBase {
 
         product.persist();
 
-        return product.getId();
+        return product;
     }
 }

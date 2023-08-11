@@ -26,7 +26,7 @@ public interface ProductService {
 
     ProductModel findByBarcode(String barcode) throws NotFoundException;
 
-    UUID insertProduct(String token, ProductRequestModel productRequestModel)
+    ProductModel insertProduct(String token, ProductRequestModel productRequestModel)
             throws NotFoundException, JsonProcessingException, NotValidException;
 
     UUID addProductExpiry(String token, ProductExpiryRequestModel productExpiryRequestModel)
