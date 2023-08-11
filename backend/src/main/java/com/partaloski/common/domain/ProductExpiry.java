@@ -92,7 +92,7 @@ public class ProductExpiry extends PanacheEntityBase {
     }
 
     @Transactional
-    public static UUID save(Product product, LocalDate expiryDate, User user) {
+    public static ProductExpiry save(Product product, LocalDate expiryDate, User user) {
         var expiry =
                 ProductExpiry.builder()
                         .id(UUID.randomUUID())
@@ -103,6 +103,6 @@ public class ProductExpiry extends PanacheEntityBase {
 
         expiry.persist();
 
-        return expiry.id;
+        return expiry;
     }
 }

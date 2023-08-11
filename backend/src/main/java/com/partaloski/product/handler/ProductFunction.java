@@ -30,6 +30,7 @@ import static com.partaloski.product.utils.constants.Constants.*;
 import static com.partaloski.product.utils.constants.ParameterConstants.*;
 import static io.netty.util.internal.StringUtil.EMPTY_STRING;
 import static java.util.Objects.isNull;
+import static java.util.Objects.requireNonNull;
 
 @RegisterForReflection(targets = {FunctionError.class})
 public class ProductFunction {
@@ -58,6 +59,8 @@ public class ProductFunction {
                             return FunctionResponseMapper.ok(productService.findAllByNameLike(searchParam));
                         }
                         case HttpMethods.POST_METHOD -> {
+                            requireNonNull(body);
+
                             var productRequestModel = ProductRequestModel.builder()
                                     .barcode(body.get(PRODUCTS_ADD_BARCODE_PARAM).asText())
                                     .name(body.get(PRODUCTS_ADD_NAME_PARAM).asText())
@@ -104,15 +107,17 @@ public class ProductFunction {
                             return FunctionResponseMapper.ok(productService.getExpireItemsForUser(token, FilterStatus.valueOf(filterStatus)));
                         }
                         case HttpMethods.POST_METHOD -> {
+                            requireNonNull(body);
+
                             var expiryRequestModel = ProductExpiryRequestModel
                                     .builder()
                                     .barcode(body.get(PRODUCTS_ADD_BARCODE_PARAM).asText())
-                                    .expiryDate(LocalDate.parse(body.get(PRODUCTS_EXPIRY_ADD_EXPIRY_DATE_PARAM).asText()))
+                                    .expiryDate(LocalDate.parse(body.get(PRODUCTS_EXPIRY_ADD_EXPIRY_DATE_PARAM).asText().strip()))
                                     .build();
 
-                            var id = productService.addProductExpiry(token, expiryRequestModel);
+                            var productExpiry = productService.addProductExpiry(token, expiryRequestModel);
 
-                            return FunctionResponseMapper.created(id);
+                            return FunctionResponseMapper.created(productExpiry);
                         }
                         default -> {
                             throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
@@ -146,15 +151,17 @@ public class ProductFunction {
                             return FunctionResponseMapper.ok(productService.getWishlistItemsForUser(token, FilterStatus.valueOf(filterStatus)));
                         }
                         case HttpMethods.POST_METHOD -> {
+                            requireNonNull(body);
+
                             var wishlistItemModel = ProductWishlistRequestModel
                                     .builder()
                                     .barcode(body.get(PRODUCTS_ADD_BARCODE_PARAM).asText())
                                     .quantity(Integer.parseInt(body.get(PRODUCTS_WISHLIST_ADD_QUANTITY_PARAM).asText()))
                                     .build();
 
-                            var id = productService.addProductToWishlist(token, wishlistItemModel);
+                            var wishlistItem = productService.addProductToWishlist(token, wishlistItemModel);
 
-                            return FunctionResponseMapper.created(id);
+                            return FunctionResponseMapper.created(wishlistItem);
                         }
                         default -> {
                             throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);

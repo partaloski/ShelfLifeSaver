@@ -2,6 +2,7 @@ package com.partaloski.product.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.partaloski.common.domain.Product;
+import com.partaloski.common.domain.ProductWishlistItem;
 import com.partaloski.common.exception.NotFoundException;
 import com.partaloski.common.exception.NotImplementedException;
 import com.partaloski.common.exception.NotValidException;
@@ -29,13 +30,13 @@ public interface ProductService {
     ProductModel insertProduct(String token, ProductRequestModel productRequestModel)
             throws NotFoundException, JsonProcessingException, NotValidException;
 
-    UUID addProductExpiry(String token, ProductExpiryRequestModel productExpiryRequestModel)
+    ProductExpiryModel addProductExpiry(String token, ProductExpiryRequestModel productExpiryRequestModel)
             throws NotFoundException, JsonProcessingException, NotValidException;
 
     void removeProductExpiry(String token, UUID id)
             throws NotFoundException, JsonProcessingException, NotValidException;
 
-    UUID addProductToWishlist(String token, ProductWishlistRequestModel productWishlistRequestModel)
+    ProductWishlistItemModel addProductToWishlist(String token, ProductWishlistRequestModel productWishlistRequestModel)
             throws NotFoundException, JsonProcessingException, NotValidException;
 
     void markProductAsRemovedFromWishlist(String token, UUID id)

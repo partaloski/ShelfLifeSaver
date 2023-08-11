@@ -88,7 +88,7 @@ public class ProductWishlistItem extends PanacheEntityBase {
     }
 
     @Transactional
-    public static UUID save(Product product, int quantity, User user) {
+    public static ProductWishlistItem save(Product product, int quantity, User user) {
         var wishlistItem =
                 ProductWishlistItem.builder()
                         .id(UUID.randomUUID())
@@ -100,6 +100,6 @@ public class ProductWishlistItem extends PanacheEntityBase {
 
         wishlistItem.persist();
 
-        return wishlistItem.id;
+        return wishlistItem;
     }
 }

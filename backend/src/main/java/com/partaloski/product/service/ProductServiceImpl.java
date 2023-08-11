@@ -101,14 +101,16 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public UUID addProductExpiry(String token, ProductExpiryRequestModel productExpiryRequestModel)
+    public ProductExpiryModel addProductExpiry(String token, ProductExpiryRequestModel productExpiryRequestModel)
             throws NotFoundException, JsonProcessingException, NotValidException {
         ProductExpiryValidator.validateProductExpiry(productExpiryRequestModel);
 
         var user = userService.findUserByToken(token);
         var product = findEntityByBarcode(productExpiryRequestModel.barcode());
 
-        return ProductExpiry.save(product, productExpiryRequestModel.expiryDate(), user);
+        var productExpiry = ProductExpiry.save(product, productExpiryRequestModel.expiryDate(), user);
+
+        return ProductExpiryMapper.mapToModel(productExpiry);
     }
 
     @Override
@@ -122,7 +124,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public UUID addProductToWishlist(
+    public ProductWishlistItemModel addProductToWishlist(
             String token, ProductWishlistRequestModel productWishlistRequestModel)
             throws NotFoundException, JsonProcessingException, NotValidException {
         ProductWishlistValidator.validateProductItemWishlist(productWishlistRequestModel);
@@ -130,7 +132,9 @@ public class ProductServiceImpl implements ProductService {
         var user = userService.findUserByToken(token);
         var product = findEntityByBarcode(productWishlistRequestModel.barcode());
 
-        return ProductWishlistItem.save(product, productWishlistRequestModel.quantity(), user);
+        var productWishlistItem = ProductWishlistItem.save(product, productWishlistRequestModel.quantity(), user);
+
+        return ProductWishlistMapper.mapToModel(productWishlistItem);
     }
 
     @Override
