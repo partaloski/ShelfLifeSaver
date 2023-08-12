@@ -1,0 +1,14 @@
+package com.example.shelflifesaver.utils.containers
+
+class Constants {
+    companion object{
+        val JWT_USER_PAYLOAD: String = "sub"
+        val JWT_EXPIRY_PAYLOAD: String = "exp"
+        val AUTH_FILE_NAME: String = "auth.txt";
+        val AUTHORIZATION_HEADER: String = "Authorization"
+        val MANUFACTURERS_URL: String = "https://4pcmket15j.execute-api.eu-central-1.amazonaws.com/dev/"
+        val FAMILIES_URL: String = "https://4ufuq93at0.execute-api.eu-central-1.amazonaws.com/dev/"
+        val USER_URL: String = "https://34xkcw9zgc.execute-api.eu-central-1.amazonaws.com/dev/"
+        val PRODUCTS_URL: String = "https://gbl598vlh7.execute-api.eu-central-1.amazonaws.com/dev/"
+    }
+}
