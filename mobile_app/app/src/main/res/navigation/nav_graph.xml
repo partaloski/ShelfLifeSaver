@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/FirstFragment"
-        android:name="com.example.shelflifesaver.fragments.LoginFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.LoginFragment"
         tools:layout="@layout/fragment_first">
         <action
             android:id="@+id/action_FirstFragment_to_SecondFragment"
@@ -20,7 +20,7 @@
     </fragment>
     <fragment
         android:id="@+id/FamilyFragment"
-        android:name="com.example.shelflifesaver.fragments.FamilyFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.FamilyFragment"
         android:label="Family"
         tools:layout="@layout/fragment_family">
         <action
@@ -32,17 +32,17 @@
     </fragment>
     <fragment
         android:id="@+id/CreateFamily"
-        android:name="com.example.shelflifesaver.fragments.CreateFamily"
+        android:name="com.partaloski.shelflifesaver.fragments.CreateFamily"
         android:label="Create Family"
         tools:layout="@layout/fragment_create_family"></fragment>
     <fragment
         android:id="@+id/JoinFamily"
-        android:name="com.example.shelflifesaver.fragments.JoinFamily"
+        android:name="com.partaloski.shelflifesaver.fragments.JoinFamily"
         android:label="Join Family"
         tools:layout="@layout/fragment_join_family"></fragment>
     <fragment
         android:id="@+id/SecondFragment"
-        android:name="com.example.shelflifesaver.fragments.HomeFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.HomeFragment"
         android:label="Home"
         tools:layout="@layout/fragment_second">
         <action
@@ -72,7 +72,7 @@
     </fragment>
     <fragment
         android:id="@+id/registerFragment"
-        android:name="com.example.shelflifesaver.fragments.RegisterFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.RegisterFragment"
         tools:layout="@layout/fragment_register">
         <action
             android:id="@+id/action_registerFragment_to_FirstFragment"
@@ -82,7 +82,7 @@
     </fragment>
     <fragment
         android:id="@+id/productsFragment"
-        android:name="com.example.shelflifesaver.fragments.ProductsFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.ProductsFragment"
         android:label="Products"
         tools:layout="@layout/fragment_products">
         <action
@@ -91,22 +91,22 @@
     </fragment>
     <fragment
         android:id="@+id/manufacturersFragment"
-        android:name="com.example.shelflifesaver.fragments.ManufacturersFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.ManufacturersFragment"
         android:label="Manufacturers"
         tools:layout="@layout/fragment_manufacturers2" />
     <fragment
         android:id="@+id/expiryFragment"
-        android:name="com.example.shelflifesaver.fragments.ExpiryFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.ExpiryFragment"
         android:label="Product Expirations"
         tools:layout="@layout/fragment_expiry" />
     <fragment
         android:id="@+id/wishlistFragment"
-        android:name="com.example.shelflifesaver.fragments.WishlistFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.WishlistFragment"
         android:label="Wishlist"
         tools:layout="@layout/fragment_wishlist" />
     <fragment
         android:id="@+id/barcodeFragment"
-        android:name="com.example.shelflifesaver.fragments.BarcodeFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.BarcodeFragment"
         android:label="Scanner"
         tools:layout="@layout/fragment_barcode">
         <action
@@ -121,17 +121,17 @@
     </fragment>
     <fragment
         android:id="@+id/addExpiryFragment"
-        android:name="com.example.shelflifesaver.fragments.AddExpiryFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.AddExpiryFragment"
         android:label="Add Product Expiry"
         tools:layout="@layout/fragment_add_expiry" />
     <fragment
         android:id="@+id/addWishlistFragment"
-        android:name="com.example.shelflifesaver.fragments.AddWishlistFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.AddWishlistFragment"
         android:label="Add to Wishlist"
         tools:layout="@layout/fragment_add_wishlist" />
     <fragment
         android:id="@+id/addProductFragment"
-        android:name="com.example.shelflifesaver.fragments.AddProductFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.AddProductFragment"
         android:label="Add a Product"
         tools:layout="@layout/fragment_add_product" >
         <action
@@ -140,12 +140,12 @@
     </fragment>
     <fragment
         android:id="@+id/addManufacturerFragment"
-        android:name="com.example.shelflifesaver.fragments.AddManufacturerFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.AddManufacturerFragment"
         android:label="Add a Manufacturer"
         tools:layout="@layout/fragment_add_manufacturer" />
     <fragment
         android:id="@+id/productViewFragment"
-        android:name="com.example.shelflifesaver.fragments.ProductViewFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.ProductViewFragment"
         android:label="Product Details"
         tools:layout="@layout/fragment_product_view">
         <action
@@ -157,7 +157,7 @@
     </fragment>
     <fragment
         android:id="@+id/loadingFragment"
-        android:name="com.example.shelflifesaver.fragments.LoadingFragment"
+        android:name="com.partaloski.shelflifesaver.fragments.LoadingFragment"
         tools:layout="@layout/fragment_loading">
         <action
             android:id="@+id/action_loadingFragment_to_FirstFragment"
