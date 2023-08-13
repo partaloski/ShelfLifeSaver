@@ -1,4 +1,4 @@
-name: api-product-cloudformation-migration
+name: AWS Products Stack
 on:
   push:
     branches: 

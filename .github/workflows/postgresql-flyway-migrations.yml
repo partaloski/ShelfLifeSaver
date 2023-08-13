@@ -1,4 +1,4 @@
-name: postgresql-flyway-migrations
+name: PostgreSQL Flyway Migration
 on:
   push:
     branches: 

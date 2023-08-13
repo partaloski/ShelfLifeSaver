@@ -1,4 +1,4 @@
-name: api-family-cloudformation-migration
+name: AWS Families Stack
 on:
   push:
     branches: 

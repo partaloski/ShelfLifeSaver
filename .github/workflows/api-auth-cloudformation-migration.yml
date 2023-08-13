@@ -1,4 +1,4 @@
-name: api-auth-cloudformation-migration
+name: AWS Authorization Stack
 on:
   push:
     branches: 

@@ -1,4 +1,4 @@
-name: api-manufacturer-cloudformation-migration
+name: AWS Manufacturers Stack
 on:
   push:
     branches: 

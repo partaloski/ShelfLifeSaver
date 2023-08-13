@@ -1,4 +1,4 @@
-name: init-cloudformation-migration
+name: AWS Initialization Stack
 on:
   push:
     branches: 

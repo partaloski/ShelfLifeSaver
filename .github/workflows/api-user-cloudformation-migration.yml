@@ -1,4 +1,4 @@
-name: api-user-cloudformation-migration
+name: AWS User Stack
 on:
   push:
     branches: 
