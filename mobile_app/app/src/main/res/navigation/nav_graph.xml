@@ -133,7 +133,11 @@
         android:id="@+id/addProductFragment"
         android:name="com.example.shelflifesaver.fragments.AddProductFragment"
         android:label="Add a Product"
-        tools:layout="@layout/fragment_add_product" />
+        tools:layout="@layout/fragment_add_product" >
+        <action
+            android:id="@+id/action_addProductFragment_to_addManufacturerFragment"
+            app:destination="@id/addManufacturerFragment" />
+    </fragment>
     <fragment
         android:id="@+id/addManufacturerFragment"
         android:name="com.example.shelflifesaver.fragments.AddManufacturerFragment"

@@ -2,7 +2,6 @@ package com.example.shelflifesaver.fragments
 
 import android.app.AlarmManager
 import android.app.PendingIntent
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
@@ -15,11 +14,11 @@ import android.view.MenuItem
 import com.example.shelflifesaver.R
 import com.example.shelflifesaver.context.AuthorizationContext
 import com.example.shelflifesaver.databinding.ActivityMainBinding
-import com.example.shelflifesaver.receiver.NotifiactionBroadcastReceiver
+import com.example.shelflifesaver.receiver.NotificationBroadcastReceiver
+import com.example.shelflifesaver.receiver.NotificationService
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import java.util.*
 
 class MainActivity : AppCompatActivity() {
 
@@ -39,32 +38,10 @@ class MainActivity : AppCompatActivity() {
 
         invalidateOptionsMenu()
 
-        val alarmManager = applicationContext.getSystemService(AlarmManager::class.java)
-
-        val tomorrowDateMorning = LocalDate.now().atStartOfDay();
-
-        tomorrowDateMorning.plusDays(1);
-        tomorrowDateMorning.plusHours(9);
-
-        val intent = Intent(applicationContext, NotifiactionBroadcastReceiver::class.java)
-
-        alarmManager?.setExactAndAllowWhileIdle(
-            AlarmManager.RTC,
-            tomorrowDateMorning.atZone(ZoneId.systemDefault()).toEpochSecond() * 1000,
-            PendingIntent.getBroadcast(
-                applicationContext,
-                UUID.randomUUID().hashCode(),
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-            )
-
-        )
-
         val navController = findNavController(R.id.nav_host_fragment_content_main)
         appBarConfiguration = AppBarConfiguration(navController.graph)
         setupActionBarWithNavController(navController, appBarConfiguration)
     }
-
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_main, menu)

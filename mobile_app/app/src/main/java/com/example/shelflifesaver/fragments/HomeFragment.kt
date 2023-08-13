@@ -1,14 +1,24 @@
 package com.example.shelflifesaver.fragments
 
+import android.app.AlarmManager
+import android.app.AlarmManager.INTERVAL_DAY
+import android.app.PendingIntent
+import android.content.Intent
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.shelflifesaver.R
 import com.example.shelflifesaver.database.AppDatabase
 import com.example.shelflifesaver.databinding.FragmentSecondBinding
+import com.example.shelflifesaver.receiver.NotificationBroadcastReceiver
+import com.example.shelflifesaver.receiver.NotificationService
+import com.example.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_CHANNEL_ID
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 class HomeFragment : Fragment() {
 
@@ -27,8 +37,35 @@ class HomeFragment : Fragment() {
         return binding.root
     }
 
+    private fun createNotificationAlarm() {
+        val alarmManager = requireContext().getSystemService(AlarmManager::class.java)
+
+        val addDays: Long = if(LocalDateTime.now().hour < 9) 0 else 1
+
+        val tomorrowDateMorning =
+            LocalDate.now().atStartOfDay().plusDays(addDays).plusHours(9);
+
+        val notificationServiceIntent = Intent(this.requireContext(), NotificationService::class.java)
+        this.requireContext().startForegroundService(notificationServiceIntent)
+
+        val notificationBroadcastIntent = Intent(requireContext(), NotificationBroadcastReceiver::class.java)
+        alarmManager?.setRepeating(
+            AlarmManager.RTC_WAKEUP,
+            tomorrowDateMorning.atZone(ZoneId.systemDefault()).toEpochSecond() * 1000,
+            INTERVAL_DAY / 2,
+            PendingIntent.getBroadcast(
+                requireContext(),
+                NOTIFICATION_CHANNEL_ID.hashCode(),
+                notificationBroadcastIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+            )
+        )
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        createNotificationAlarm()
 
         binding.buttonToProductsNew.setOnClickListener {
             findNavController().navigate(R.id.action_SecondFragment_to_productsFragment)

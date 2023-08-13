@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.*
+import androidx.navigation.fragment.findNavController
 import com.example.shelflifesaver.R
 import com.example.shelflifesaver.database.AppDatabase
 import com.example.shelflifesaver.transferObjects.AddTransfer
@@ -20,6 +21,7 @@ class AddProductFragment : Fragment() {
     private lateinit var nameEditText: EditText
     private lateinit var imageUrlEditText: EditText
     private lateinit var confirmButton: Button
+    private lateinit var addManufacturerButton: Button
 
     private var itemSelected: UUID? = null
     private var itemWasSelected: Boolean = false
@@ -31,6 +33,7 @@ class AddProductFragment : Fragment() {
         imageUrlEditText = requireView().findViewById(R.id.et_add_ProductImageAvatar)
         manufacturerAutoComplete = requireView().findViewById(R.id.et_add_ProductManufacturer)
         confirmButton = requireView().findViewById(R.id.btn_add_ConfirmAdd)
+        addManufacturerButton = requireView().findViewById(R.id.pr_add_AddManufacturerButton)
 
         contextOf = requireContext()
         barcodeTextView.text = AddTransfer.scannedCode
@@ -44,6 +47,10 @@ class AddProductFragment : Fragment() {
         val textField =
             requireView().findViewById<TextInputLayout>(R.id.et_add_ProductManufacturerLabel)
         (textField.editText as? AutoCompleteTextView)?.setAdapter(adapter)
+
+        addManufacturerButton.setOnClickListener {
+            findNavController().navigate(R.id.action_addProductFragment_to_addManufacturerFragment)
+        }
 
         manufacturerAutoComplete.onItemClickListener =
             AdapterView.OnItemClickListener { _, _, position, _ ->

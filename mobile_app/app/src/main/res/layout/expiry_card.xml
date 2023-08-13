@@ -19,7 +19,7 @@
         app:srcCompat="@drawable/gradient_color_expired" />
 
     <ImageView
-        android:id="@+id/wc_productThumbnail"
+        android:id="@+id/ec_productThumbnail"
         android:layout_width="96dp"
         android:layout_height="96dp"
         android:layout_marginStart="8dp"

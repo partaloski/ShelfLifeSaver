@@ -2,9 +2,13 @@ package com.example.shelflifesaver.utils.containers
 
 class Constants {
     companion object{
+        val NOTIFICATION_CHANNEL_ID = "SLSCHANNELID"
+        val NOTIFICATION_CHANNEL_NAME = "ShelfLifeSaver Channel"
+        val NOTIFICATION_SERVICE_CHANNEL_ID = "SLSSERVICECHANNELID"
+        val NOTIFICATION_SERVICE_CHANNEL_NAME = "ShelfLifeSaver Service Channel"
         val JWT_USER_PAYLOAD: String = "sub"
         val JWT_EXPIRY_PAYLOAD: String = "exp"
-        val AUTH_FILE_NAME: String = "auth.txt";
+        val AUTH_FILE_NAME: String = "auth.txt"
         val AUTHORIZATION_HEADER: String = "Authorization"
         val MANUFACTURERS_URL: String = "https://4pcmket15j.execute-api.eu-central-1.amazonaws.com/dev/"
         val FAMILIES_URL: String = "https://4ufuq93at0.execute-api.eu-central-1.amazonaws.com/dev/"
