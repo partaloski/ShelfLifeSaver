@@ -11,6 +11,7 @@ import static com.partaloski.manufacturer.utils.constants.ParameterConstants.*;
 import static io.netty.util.internal.StringUtil.EMPTY_STRING;
 
 import static java.util.Objects.isNull;
+import static java.util.Objects.requireNonNull;
 
 import com.amazonaws.services.lambda.runtime.events.APIGatewayProxyRequestEvent;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -72,6 +73,8 @@ public class ManufacturerFunction {
 
                             return FunctionResponseMapper.ok(listResponse);
                         case POST_METHOD:
+                            requireNonNull(body);
+
                             var manufacturerRequestModel =
                                     ManufacturerRequestModel.builder()
                                             .name(
@@ -81,11 +84,12 @@ public class ManufacturerFunction {
                                                             : null)
                                             .build();
 
-                            var id =
+                            var manufacturer =
                                     manufacturerService.addManufacturer(
                                             request.getHeaders().get(AUTHORIZATION_HEADER),
                                             manufacturerRequestModel);
-                            return FunctionResponseMapper.created(id);
+
+                            return FunctionResponseMapper.created(manufacturer);
                         default:
                             throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);
                     }

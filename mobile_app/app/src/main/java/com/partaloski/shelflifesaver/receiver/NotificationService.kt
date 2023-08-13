@@ -9,11 +9,11 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import com.partaloski.shelflifesaver.utils.containers.Constants
-import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_CHANNEL_ID
-import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_CHANNEL_NAME
+import com.partaloski.shelflifesaver.R
 import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_SERVICE_CHANNEL_ID
 import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_SERVICE_CHANNEL_NAME
+import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_SERVICE_ID
+import com.partaloski.shelflifesaver.utils.containers.NotificationConstants.Companion.SERVICE_STARTED_TITLE
 
 
 class NotificationService() : Service() {
@@ -32,27 +32,27 @@ class NotificationService() : Service() {
             channel
         )
 
-        val notification: Notification = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID)
-            .setContentTitle("")
-            .setContentText("").build()
+        val notification: Notification = NotificationCompat.Builder(this, NOTIFICATION_SERVICE_CHANNEL_ID)
+            .setSmallIcon(R.drawable.sls_icon)
+            .setContentTitle(SERVICE_STARTED_TITLE).build()
 
-        startForeground(1, notification)
+        startForeground(NOTIFICATION_SERVICE_ID, notification)
 
         registerScreenOffReceiver()
     }
 
     override fun onDestroy() {
-        unregisterReceiver(br_notificationBroadcastReceiver)
-        br_notificationBroadcastReceiver = null
+        unregisterReceiver(br_Expiry_notificationService)
+        br_Expiry_notificationService = null
     }
 
     private fun registerScreenOffReceiver() {
-        br_notificationBroadcastReceiver = NotificationBroadcastReceiver()
+        br_Expiry_notificationService = ExpiryNotificationService()
         val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
-        registerReceiver(br_notificationBroadcastReceiver, filter)
+        registerReceiver(br_Expiry_notificationService, filter)
     }
 
     companion object {
-        private var br_notificationBroadcastReceiver: NotificationBroadcastReceiver? = null
+        private var br_Expiry_notificationService: ExpiryNotificationService? = null
     }
 }

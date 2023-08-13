@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.sql.Timestamp;
 import java.util.UUID;
 
 @Data
@@ -17,4 +18,5 @@ import java.util.UUID;
 public class ManufacturerModel {
     private UUID id;
     private String name;
+    private Timestamp createdAt;
 }

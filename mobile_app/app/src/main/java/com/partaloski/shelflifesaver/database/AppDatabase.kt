@@ -49,6 +49,8 @@ import com.partaloski.shelflifesaver.utils.containers.ToastConstants.Companion.W
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import java.sql.Timestamp
+import java.time.Instant
 import java.util.*
 import java.util.Objects.isNull
 
@@ -63,6 +65,10 @@ class AppDatabase {
 
         fun getManufacturers(): List<ManufacturerModel> {
             return manufacturers.toList();
+        }
+
+        fun getManufacturersByCreated(): List<ManufacturerModel> {
+            return manufacturers.toList().sortedBy { i -> i.createdAt };
         }
 
         private fun setManufacturers(data: List<ManufacturerModel>) {
@@ -301,10 +307,10 @@ class AppDatabase {
             isLoading = true
             val creationModel = ManufacturerCreationModel(name)
             ManufacturersApiClient.getInstance().addManufacturer(creationModel)
-                .enqueue(object : Callback<UUID> {
+                .enqueue(object : Callback<ManufacturerModel> {
                     override fun onResponse(
-                        call: Call<UUID>,
-                        response: Response<UUID>
+                        call: Call<ManufacturerModel>,
+                        response: Response<ManufacturerModel>
                     ) {
                         if (response.isSuccessful) {
                             notifyWithToastMessage(
@@ -313,8 +319,7 @@ class AppDatabase {
                                 Toast.LENGTH_SHORT
                             )
 
-                            val manufacturer = ManufacturerModel(response.body()!!, name)
-                            manufacturers.add(0, manufacturer)
+                            manufacturers.add(0, response.body()!!)
 
                             notifyAddMFragmentOnSuccess(fragment)
                         } else {

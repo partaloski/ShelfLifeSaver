@@ -19,6 +19,7 @@ public class ProductExpiryMapper {
                 .id(expiry.getId())
                 .expiryDate(expiry.getExpiryDate().toLocalDate())
                 .product(product)
+                .createdAt(expiry.getCreatedAt())
                 .build();
     }
 

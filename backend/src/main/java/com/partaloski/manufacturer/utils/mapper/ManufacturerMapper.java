@@ -16,6 +16,7 @@ public class ManufacturerMapper {
         return ManufacturerModel.builder()
                 .id(manufacturer.getId())
                 .name(manufacturer.getName())
+                .createdAt(manufacturer.getCreatedAt())
                 .build();
     }
 

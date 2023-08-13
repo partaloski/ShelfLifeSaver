@@ -38,7 +38,7 @@ class AddProductFragment : Fragment() {
         contextOf = requireContext()
         barcodeTextView.text = AddTransfer.scannedCode
 
-        val manufacturers = AppDatabase.getManufacturers();
+        val manufacturers = AppDatabase.getManufacturersByCreated();
 
         val adapter = ArrayAdapter(
             requireContext(),

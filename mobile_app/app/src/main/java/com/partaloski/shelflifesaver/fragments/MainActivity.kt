@@ -1,7 +1,5 @@
 package com.partaloski.shelflifesaver.fragments
 
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
@@ -14,11 +12,6 @@ import android.view.MenuItem
 import com.partaloski.shelflifesaver.R
 import com.partaloski.shelflifesaver.context.AuthorizationContext
 import com.partaloski.shelflifesaver.databinding.ActivityMainBinding
-import com.partaloski.shelflifesaver.receiver.NotificationBroadcastReceiver
-import com.partaloski.shelflifesaver.receiver.NotificationService
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.ZoneId
 
 class MainActivity : AppCompatActivity() {
 

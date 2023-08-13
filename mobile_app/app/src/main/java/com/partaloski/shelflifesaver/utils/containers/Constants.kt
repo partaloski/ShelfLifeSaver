@@ -2,10 +2,13 @@ package com.partaloski.shelflifesaver.utils.containers
 
 class Constants {
     companion object{
+        val NOTIFICATION_SERVICE_ID = 181193;
+        val NOTIFICATION_EXPIRY_ID = 1931810;
+        val NOTIFICATION_WISHLIST_ID = 1931811;
         val NOTIFICATION_CHANNEL_ID = "SLSCHANNELID"
         val NOTIFICATION_CHANNEL_NAME = "ShelfLifeSaver Channel"
         val NOTIFICATION_SERVICE_CHANNEL_ID = "SLSSERVICECHANNELID"
-        val NOTIFICATION_SERVICE_CHANNEL_NAME = "ShelfLifeSaver Service Channel"
+        val NOTIFICATION_SERVICE_CHANNEL_NAME = "ShelfLifeSaverService Channel"
         val JWT_USER_PAYLOAD: String = "sub"
         val JWT_EXPIRY_PAYLOAD: String = "exp"
         val AUTH_FILE_NAME: String = "auth.txt"

@@ -9,6 +9,7 @@ import com.partaloski.shelflifesaver.utils.containers.Constants
 import com.partaloski.shelflifesaver.utils.helpers.JWTParser
 import com.google.gson.Gson
 import java.io.*
+import java.util.*
 import java.util.Objects.isNull
 
 
@@ -37,6 +38,12 @@ class AuthorizationContext {
             removeTokenFile()
 
             return false
+        }
+
+        fun getCurrentUserId(): UUID {
+            val currentToken = getAccessToken()
+
+            return JWTParser.extractUserFromPayload(currentToken).id;
         }
 
         fun getIsLoggedIn(): Boolean {

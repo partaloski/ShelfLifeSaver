@@ -19,6 +19,7 @@ public class ProductWishlistMapper {
                 .id(wishlistItem.getId())
                 .product(product)
                 .quantity(wishlistItem.getQuantity())
+                .createdAt(wishlistItem.getCreatedAt())
                 .build();
     }
 
