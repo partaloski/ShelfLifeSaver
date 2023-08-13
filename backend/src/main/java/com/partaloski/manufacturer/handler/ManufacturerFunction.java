@@ -5,10 +5,8 @@ import static com.partaloski.common.model.common.HttpMethods.POST_METHOD;
 import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_METHOD_NOT_IMPLEMENTED;
 import static com.partaloski.common.utils.common.CommonExceptionConstants.ILLEGAL_REQUEST_NOT_IMPLEMENTED;
 import static com.partaloski.common.utils.common.Constants.AUTHORIZATION_HEADER;
-import static com.partaloski.common.utils.common.Constants.OK;
 import static com.partaloski.manufacturer.utils.constants.MethodConstants.MANUFACTURERS;
-import static com.partaloski.manufacturer.utils.constants.ParameterConstants.MANUFACTURER_NAME_PARAM;
-import static com.partaloski.manufacturer.utils.constants.ParameterConstants.MANUFACTURER_NAME_SEARCH_PARAM;
+import static com.partaloski.manufacturer.utils.constants.ParameterConstants.*;
 
 import static io.netty.util.internal.StringUtil.EMPTY_STRING;
 
@@ -24,6 +22,7 @@ import com.partaloski.common.model.function.FunctionResponse;
 import com.partaloski.common.utils.helper.ParameterHelper;
 import com.partaloski.common.utils.mapper.FunctionResponseMapper;
 import com.partaloski.manufacturer.model.ManufacturerRequestModel;
+import com.partaloski.manufacturer.model.ManufacturerSortType;
 import com.partaloski.manufacturer.service.ManufacturerService;
 
 import io.quarkus.amazon.lambda.runtime.FunctionError;
@@ -55,12 +54,21 @@ public class ManufacturerFunction {
                 case MANUFACTURERS:
                     switch (httpMethod) {
                         case GET_METHOD:
+                            var searchParam =
+                                    ParameterHelper.getNullableParameterOrDefault(
+                                            request.getQueryStringParameters(),
+                                            MANUFACTURER_NAME_SEARCH_PARAM,
+                                            EMPTY_STRING);
+
+                            var sortByParam =
+                                    ParameterHelper.getNullableParameterOrDefault(
+                                            request.getQueryStringParameters(),
+                                            MANUFACTURER_SORT_BY_PARAM,
+                                            ManufacturerSortType.CREATED_AT.name());
+
                             var listResponse =
                                     manufacturerService.getAll(
-                                            ParameterHelper.getNullableParameterOrDefault(
-                                                    request.getQueryStringParameters(),
-                                                    MANUFACTURER_NAME_SEARCH_PARAM,
-                                                    EMPTY_STRING));
+                                            searchParam, ManufacturerSortType.valueOf(sortByParam));
 
                             return FunctionResponseMapper.ok(listResponse);
                         case POST_METHOD:
@@ -73,9 +81,10 @@ public class ManufacturerFunction {
                                                             : null)
                                             .build();
 
-                            var id = manufacturerService.addManufacturer(
-                                    request.getHeaders().get(AUTHORIZATION_HEADER),
-                                    manufacturerRequestModel);
+                            var id =
+                                    manufacturerService.addManufacturer(
+                                            request.getHeaders().get(AUTHORIZATION_HEADER),
+                                            manufacturerRequestModel);
                             return FunctionResponseMapper.created(id);
                         default:
                             throw new NotImplementedException(ILLEGAL_METHOD_NOT_IMPLEMENTED);

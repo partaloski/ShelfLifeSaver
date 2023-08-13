@@ -10,9 +10,7 @@ import com.partaloski.common.model.common.HttpMethods;
 import com.partaloski.common.model.function.FunctionResponse;
 import com.partaloski.common.utils.helper.ParameterHelper;
 import com.partaloski.common.utils.mapper.FunctionResponseMapper;
-import com.partaloski.product.model.ProductExpiryRequestModel;
-import com.partaloski.product.model.ProductRequestModel;
-import com.partaloski.product.model.ProductWishlistRequestModel;
+import com.partaloski.product.model.*;
 import com.partaloski.product.service.ProductService;
 import io.quarkus.amazon.lambda.runtime.FunctionError;
 import io.quarkus.funqy.Funq;
@@ -103,8 +101,20 @@ public class ProductFunction {
                                             PRODUCTS_FILTER_STATUS,
                                             FilterStatus.ACTIVE.name()
                                     );
+                            var sortParam = ParameterHelper
+                                    .getNullableParameterOrDefault(
+                                            request.getQueryStringParameters(),
+                                            PRODUCTS_EXPIRY_SORT_PARAM,
+                                            ProductExpirySortType.EXPIRES_AT.name()
+                                    );
 
-                            return FunctionResponseMapper.ok(productService.getExpireItemsForUser(token, FilterStatus.valueOf(filterStatus)));
+                            var list =
+                                    productService.getExpireItemsForUser(
+                                            token,
+                                            FilterStatus.valueOf(filterStatus),
+                                            ProductExpirySortType.valueOf(sortParam));
+
+                            return FunctionResponseMapper.ok(list);
                         }
                         case HttpMethods.POST_METHOD -> {
                             requireNonNull(body);
@@ -148,7 +158,20 @@ public class ProductFunction {
                                             FilterStatus.ACTIVE.name()
                                     );
 
-                            return FunctionResponseMapper.ok(productService.getWishlistItemsForUser(token, FilterStatus.valueOf(filterStatus)));
+                            var sortStatus = ParameterHelper
+                                    .getNullableParameterOrDefault(
+                                            request.getQueryStringParameters(),
+                                            PRODUCTS_WISHLIST_SORT_PARAM,
+                                            ProductWishlistItemSortType.CREATED_AT.name()
+                                    );
+
+                            var list =
+                                    productService.getWishlistItemsForUser(
+                                            token,
+                                            FilterStatus.valueOf(filterStatus),
+                                            ProductWishlistItemSortType.valueOf(sortStatus));
+
+                            return FunctionResponseMapper.ok(list);
                         }
                         case HttpMethods.POST_METHOD -> {
                             requireNonNull(body);

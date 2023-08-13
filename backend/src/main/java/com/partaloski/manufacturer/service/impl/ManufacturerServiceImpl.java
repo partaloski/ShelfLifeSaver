@@ -8,6 +8,7 @@ import com.partaloski.common.exception.NotFoundException;
 import com.partaloski.common.exception.NotValidException;
 import com.partaloski.manufacturer.model.ManufacturerModel;
 import com.partaloski.manufacturer.model.ManufacturerRequestModel;
+import com.partaloski.manufacturer.model.ManufacturerSortType;
 import com.partaloski.manufacturer.service.ManufacturerService;
 import com.partaloski.manufacturer.utils.mapper.ManufacturerMapper;
 import com.partaloski.manufacturer.utils.validator.ManufacturerValidator;
@@ -33,8 +34,8 @@ public class ManufacturerServiceImpl implements ManufacturerService {
     }
 
     @Override
-    public List<ManufacturerModel> getAll(String nameParam) {
-        var manufacturerList = Manufacturer.findAllByNameLike(nameParam);
+    public List<ManufacturerModel> getAll(String nameParam, ManufacturerSortType sortType) {
+        var manufacturerList = Manufacturer.findAllByNameLike(nameParam, sortType);
 
         return ManufacturerMapper.mapAllToModel(manufacturerList);
     }

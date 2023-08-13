@@ -6,6 +6,7 @@ import static java.util.Objects.isNull;
 import com.partaloski.common.exception.NotImplementedException;
 import com.partaloski.common.model.common.FilterStatus;
 
+import com.partaloski.product.model.ProductExpirySortType;
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import io.quarkus.panache.common.Parameters;
 
@@ -17,8 +18,11 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.sql.Date;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -51,44 +55,61 @@ public class ProductExpiry extends PanacheEntityBase {
     @JoinColumn(name = "product_id")
     Product product;
 
+    @Column(name="created_at")
+    Timestamp createdAt;
+
+    public static Comparator<ProductExpiry> productExpiryByCreatedAtComparator = Comparator.comparing(ProductExpiry::getCreatedAt).reversed();
+    public static Comparator<ProductExpiry> productExpiryByExpiresAtComparator = Comparator.comparing(ProductExpiry::getExpiryDate);
+
     public static Optional<ProductExpiry> findExpiryById(UUID id) {
         return find("id", id).singleResultOptional();
     }
 
-    private static List<ProductExpiry> findAllForUser(User user, FilterStatus status) throws NotImplementedException {
+    private static List<ProductExpiry> findAllForUser(User user, FilterStatus status, ProductExpirySortType sortType) throws NotImplementedException {
+        List<ProductExpiry> productExpiries;
         switch (status.name()){
             case "ALL" -> {
-                return list("#ProductExpiry.getAllExpiriesForUser", Parameters.with("user", user.getId()).map());
+                productExpiries = list("#ProductExpiry.getAllExpiriesForUser", Parameters.with("user", user.getId()).map());
             }
             case "ACTIVE" -> {
-                return list("#ProductExpiry.getAllActiveExpiriesForUser", Parameters.with("user", user.getId()).map());
+                productExpiries = list("#ProductExpiry.getAllActiveExpiriesForUser", Parameters.with("user", user.getId()).map());
             }
             case "EXPIRED" -> {
-                return list("#ProductExpiry.getAllExpiredExpiriesForUser", Parameters.with("user", user.getId()).map());
+                productExpiries = list("#ProductExpiry.getAllExpiredExpiriesForUser", Parameters.with("user", user.getId()).map());
             }
             default ->
                 throw new NotImplementedException(String.format(NOT_IMPLEMENTED_EXPIRY_STATUS, status.name()));
         }
+
+        productExpiries.sort(ProductExpirySortType.CREATED_AT.equals(sortType) ? productExpiryByCreatedAtComparator : productExpiryByExpiresAtComparator);
+
+        return productExpiries;
     }
 
-    public static List<ProductExpiry> findAllForUserAndFamily(User user, FilterStatus status) throws NotImplementedException {
+    public static List<ProductExpiry> findAllForUserAndFamily(User user, FilterStatus status, ProductExpirySortType sortType) throws NotImplementedException {
         if (isNull(user.getFamily())) {
-            return findAllForUser(user, status);
+            return findAllForUser(user, status, sortType);
         }
+
+        List<ProductExpiry> productExpiries;
 
         switch (status.name()){
             case "ALL" -> {
-                return list("#ProductExpiry.getAllExpiriesForUserWithFamily", Parameters.with("user", user.getId()).map());
+                productExpiries = list("#ProductExpiry.getAllExpiriesForUserWithFamily", Parameters.with("user", user.getId()).map());
             }
             case "ACTIVE" -> {
-                return list("#ProductExpiry.getAllActiveExpiriesForUserWithFamily", Parameters.with("user", user.getId()).map());
+                productExpiries = list("#ProductExpiry.getAllActiveExpiriesForUserWithFamily", Parameters.with("user", user.getId()).map());
             }
             case "EXPIRED" -> {
-                return list("#ProductExpiry.getAllExpiredExpiriesForUserWithFamily", Parameters.with("user", user.getId()).map());
+                productExpiries = list("#ProductExpiry.getAllExpiredExpiriesForUserWithFamily", Parameters.with("user", user.getId()).map());
             }
             default ->
                 throw new NotImplementedException(String.format(NOT_IMPLEMENTED_EXPIRY_STATUS, status.name()));
         }
+
+        productExpiries.sort(ProductExpirySortType.CREATED_AT.equals(sortType) ? productExpiryByCreatedAtComparator : productExpiryByExpiresAtComparator);
+
+        return productExpiries;
     }
 
     @Transactional
@@ -99,6 +120,7 @@ public class ProductExpiry extends PanacheEntityBase {
                         .product(product)
                         .expiryDate(Date.valueOf(expiryDate))
                         .user(user)
+                        .createdAt(Timestamp.from(Instant.now()))
                         .build();
 
         expiry.persist();

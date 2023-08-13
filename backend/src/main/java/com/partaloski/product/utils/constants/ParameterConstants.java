@@ -13,6 +13,8 @@ public class ParameterConstants {
     public static final String PRODUCTS_WISHLIST_ID_PARAM = "id";
     public static final String PRODUCTS_ADD_BARCODE_PARAM = "barcode";
     public static final String PRODUCTS_FILTER_STATUS = "state";
+    public static final String PRODUCTS_EXPIRY_SORT_PARAM = "sortBy";
+    public static final String PRODUCTS_WISHLIST_SORT_PARAM = "sortBy";
     public static final String PRODUCTS_ADD_NAME_PARAM = "name";
     public static final String PRODUCTS_ADD_DESCRIPTION_PARAM = "description";
     public static final String PRODUCTS_ADD_IMAGE_URL_PARAM = "imageUrl";

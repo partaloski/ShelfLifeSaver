@@ -19,10 +19,10 @@ public interface ProductService {
 
     List<ProductModel> findAllByNameLike(String query);
 
-    List<ProductExpiryModel> getExpireItemsForUser(String token, FilterStatus filterStatus)
+    List<ProductExpiryModel> getExpireItemsForUser(String token, FilterStatus filterStatus, ProductExpirySortType sortType)
             throws NotFoundException, JsonProcessingException, NotImplementedException;
 
-    List<ProductWishlistItemModel> getWishlistItemsForUser(String token, FilterStatus filterStatus)
+    List<ProductWishlistItemModel> getWishlistItemsForUser(String token, FilterStatus filterStatus, ProductWishlistItemSortType sortType)
             throws NotFoundException, JsonProcessingException;
 
     ProductModel findByBarcode(String barcode) throws NotFoundException;

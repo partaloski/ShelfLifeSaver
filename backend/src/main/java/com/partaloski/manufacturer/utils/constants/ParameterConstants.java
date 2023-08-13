@@ -10,4 +10,5 @@ public class ParameterConstants {
 
     public static final String MANUFACTURER_NAME_PARAM = "name";
     public static final String MANUFACTURER_NAME_SEARCH_PARAM = "q";
+    public static final String MANUFACTURER_SORT_BY_PARAM = "sortBy";
 }

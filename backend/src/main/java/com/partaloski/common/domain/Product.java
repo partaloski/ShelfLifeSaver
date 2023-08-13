@@ -3,8 +3,8 @@ package com.partaloski.common.domain;
 import static java.util.Objects.isNull;
 
 import com.partaloski.common.utils.common.Constants;
-
 import com.partaloski.product.model.ProductRequestModel;
+
 import io.quarkus.hibernate.orm.panache.PanacheEntityBase;
 import io.quarkus.panache.common.Parameters;
 
@@ -16,6 +16,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,8 +28,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Builder
 public class Product extends PanacheEntityBase {
-    @Id
-    UUID id;
+    @Id UUID id;
 
     String barcode;
 
@@ -47,6 +47,9 @@ public class Product extends PanacheEntityBase {
     @JoinColumn(name = "manufacturer_id")
     Manufacturer manufacturer;
 
+    private static final Comparator<Product> productComparator =
+            Comparator.comparing(Product::getName);
+
     public static Optional<Product> findById(UUID id) {
         return findByIdOptional(id);
     }
@@ -58,9 +61,14 @@ public class Product extends PanacheEntityBase {
     public static List<Product> findAllByNameLike(String name) {
         String nameLike = String.format("%%%s%%", name.toLowerCase());
 
-        return list(
-                "select p from Product p where lower(p.name) like :name",
-                Parameters.with("name", nameLike));
+        List<Product> response =
+                list(
+                        "select p from Product p where lower(p.name) like :name",
+                        Parameters.with("name", nameLike));
+
+        response.sort(productComparator);
+
+        return response;
     }
 
     @Transactional
