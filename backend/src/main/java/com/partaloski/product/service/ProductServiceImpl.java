@@ -68,22 +68,22 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public List<ProductExpiryModel> getExpireItemsForUser(String token, FilterStatus filterStatus)
+    public List<ProductExpiryModel> getExpireItemsForUser(String token, FilterStatus filterStatus, ProductExpirySortType sortType)
             throws NotFoundException, JsonProcessingException, NotImplementedException {
         var user = userService.findUserByToken(token);
 
-        var expiryList = ProductExpiry.findAllForUserAndFamily(user, filterStatus);
+        var expiryList = ProductExpiry.findAllForUserAndFamily(user, filterStatus, sortType);
 
         return ProductExpiryMapper.mapAllToModel(expiryList);
     }
 
     @Override
     public List<ProductWishlistItemModel> getWishlistItemsForUser(
-            String token, FilterStatus filterStatus)
+            String token, FilterStatus filterStatus, ProductWishlistItemSortType sortType)
             throws NotFoundException, JsonProcessingException {
         var user = userService.findUserByToken(token);
 
-        var wishlist = ProductWishlistItem.findAllForUserAndFamily(user, filterStatus);
+        var wishlist = ProductWishlistItem.findAllForUserAndFamily(user, filterStatus, sortType);
 
         return ProductWishlistMapper.mapAllToModel(wishlist);
     }
