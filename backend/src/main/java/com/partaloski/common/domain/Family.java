@@ -76,3 +76,4 @@ public class Family extends PanacheEntityBase {
         return family;
     }
 }
+
