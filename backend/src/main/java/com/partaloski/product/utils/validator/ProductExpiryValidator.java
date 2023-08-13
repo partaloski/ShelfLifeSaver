@@ -21,7 +21,7 @@ public class ProductExpiryValidator {
     }
 
     private static void validateProductExpiryDate(LocalDate date) throws NotValidException {
-        if (isNull(date) || !date.isAfter(LocalDate.now())) {
+        if (isNull(date) || !date.isAfter(LocalDate.now().minusDays(1L))) {
             throw new NotValidException(NOT_VALID_PRODUCT_EXPIRY_DATE);
         }
     }
