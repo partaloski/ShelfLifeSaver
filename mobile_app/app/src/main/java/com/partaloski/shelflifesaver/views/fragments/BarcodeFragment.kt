@@ -119,6 +119,10 @@ class BarcodeFragment : Fragment() {
             }
 
             codeScannerView.setOnClickListener {
+                if(barcodeScanned.visibility.equals(TextView.INVISIBLE)){
+                    textViewForProduct.text = SCANNER_SCAN_PRODUCT
+                }
+
                 codeScanner.startPreview()
             }
         }

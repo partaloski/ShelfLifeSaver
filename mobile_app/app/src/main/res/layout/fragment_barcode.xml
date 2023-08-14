@@ -29,7 +29,7 @@
         android:background="@color/green_500"
         android:fontFamily="sans-serif-light"
         android:padding="8dp"
-        android:text="Scan a product..."
+        android:text="Tap view above to launch camera!"
         android:textAlignment="center"
         android:textColor="@android:color/white"
         android:textSize="20sp" />
