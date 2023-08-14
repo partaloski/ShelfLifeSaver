@@ -7,7 +7,7 @@ import com.partaloski.shelflifesaver.repository.api.client.ProductsApiClient
 import com.partaloski.shelflifesaver.utils.context.AuthorizationContext
 import com.partaloski.shelflifesaver.models.product.State
 import com.partaloski.shelflifesaver.models.product.expiry.ProductExpiryModel
-import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_EXPIRY_ID
+import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_SERVICE_EXPIRY_ID
 import com.partaloski.shelflifesaver.utils.containers.NotificationConstants.Companion.PRODUCT_EXPIRED_NOW_CONTENT
 import com.partaloski.shelflifesaver.utils.containers.NotificationConstants.Companion.PRODUCT_EXPIRED_NOW_TITLE
 import com.partaloski.shelflifesaver.utils.containers.NotificationConstants.Companion.PRODUCT_EXPIRING_TOMORROW_TITLE
@@ -21,10 +21,10 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.time.LocalDate
 
-class ExpiryNotificationService : BroadcastReceiver() {
+class ExpiryNotificationBroadcastReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         try {
-            val notificationManager = NotificationHelper.createNotificationManager(context!!);
+            val notificationManager = NotificationHelper.createExpiryNotificationManager(context!!);
 
             val isLoggedIn = AuthorizationContext.getIsLoggedIn()
 
@@ -50,7 +50,7 @@ class ExpiryNotificationService : BroadcastReceiver() {
 
                             if (countExpiredProducts != 0) {
                                 notificationManager.notify(
-                                    NOTIFICATION_EXPIRY_ID,
+                                    NOTIFICATION_SERVICE_EXPIRY_ID,
                                     NotificationHelper.createNotification(
                                         context,
                                         String.format(
@@ -62,7 +62,7 @@ class ExpiryNotificationService : BroadcastReceiver() {
                                 )
                             } else if (countExpiringProducts != 0) {
                                 notificationManager.notify(
-                                    NOTIFICATION_EXPIRY_ID,
+                                    NOTIFICATION_SERVICE_EXPIRY_ID,
                                     NotificationHelper.createNotification(
                                         context,
                                         String.format(
@@ -74,7 +74,7 @@ class ExpiryNotificationService : BroadcastReceiver() {
                                 )
                             } else {
                                 notificationManager.notify(
-                                    NOTIFICATION_EXPIRY_ID, NotificationHelper.createNotification(
+                                    NOTIFICATION_SERVICE_EXPIRY_ID, NotificationHelper.createNotification(
                                         context,
                                         PRODUCT_NONE_EXPIRING_OR_EXPIRED_TITLE,
                                         PRODUCT_NONE_EXPIRING_OR_EXPIRED_CONTENT

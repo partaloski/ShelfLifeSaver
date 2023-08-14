@@ -7,8 +7,10 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.partaloski.shelflifesaver.R
 import com.partaloski.shelflifesaver.views.fragments.MainActivity
-import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_CHANNEL_ID
-import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_CHANNEL_NAME
+import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_EXPIRY_CHANNEL_ID
+import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_EXPIRY_CHANNEL_NAME
+import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_WISHLIST_CHANNEL_ID
+import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_WISHLIST_CHANNEL_NAME
 
 class NotificationHelper {
     companion object{
@@ -22,11 +24,11 @@ class NotificationHelper {
             }
         }
 
-        fun createNotificationManager(context: Context): NotificationManagerCompat{
+        fun createExpiryNotificationManager(context: Context): NotificationManagerCompat{
             val notificationManager = NotificationManagerCompat.from(context)
             val channel = NotificationChannel(
-                NOTIFICATION_CHANNEL_ID,
-                NOTIFICATION_CHANNEL_NAME,
+                NOTIFICATION_EXPIRY_CHANNEL_ID,
+                NOTIFICATION_EXPIRY_CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_DEFAULT
             );
 
@@ -35,9 +37,21 @@ class NotificationHelper {
             return notificationManager;
         }
 
+        fun createWishlistNotificationManager(context: Context): NotificationManagerCompat{
+            val notificationManager = NotificationManagerCompat.from(context)
+            val channel = NotificationChannel(
+                NOTIFICATION_WISHLIST_CHANNEL_ID,
+                NOTIFICATION_WISHLIST_CHANNEL_NAME,
+                NotificationManager.IMPORTANCE_DEFAULT
+            );
+
+            notificationManager.createNotificationChannel(channel)
+
+            return notificationManager;
+        }
 
         fun createNotification(context: Context, title: String, content: String): Notification{
-            val notification = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID)
+            val notification = NotificationCompat.Builder(context, NOTIFICATION_EXPIRY_CHANNEL_ID)
                 .setSmallIcon(R.drawable.sls_icon)
                 .setContentTitle(title)
                 .setContentText(content)

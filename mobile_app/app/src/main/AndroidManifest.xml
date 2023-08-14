@@ -28,9 +28,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <receiver android:name="com.partaloski.shelflifesaver.utils.receiver.ExpiryNotificationService"/>
-        <receiver android:name="com.partaloski.shelflifesaver.utils.receiver.WishlistNotificationService"/>
-        <service android:enabled="true" android:name="com.partaloski.shelflifesaver.utils.receiver.NotificationService"/>
+        <receiver android:name="com.partaloski.shelflifesaver.utils.receiver.ExpiryNotificationBroadcastReceiver"/>
+        <receiver android:name="com.partaloski.shelflifesaver.utils.receiver.WishlistNotificationBroadcastReceiver"/>
+        <service android:enabled="true" android:name="com.partaloski.shelflifesaver.utils.service.NotificationService"/>
     </application>
 
 </manifest>

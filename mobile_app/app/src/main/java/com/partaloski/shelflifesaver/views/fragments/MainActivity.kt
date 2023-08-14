@@ -12,6 +12,7 @@ import android.view.MenuItem
 import com.partaloski.shelflifesaver.R
 import com.partaloski.shelflifesaver.utils.context.AuthorizationContext
 import com.partaloski.shelflifesaver.databinding.ActivityMainBinding
+import com.partaloski.shelflifesaver.utils.service.NotificationService
 
 class MainActivity : AppCompatActivity() {
 
@@ -53,6 +54,9 @@ class MainActivity : AppCompatActivity() {
                     finish()
                     startActivity(starterIntent)
                     invalidateOptionsMenu()
+
+                    val notificationServiceIntent = Intent(this, NotificationService::class.java)
+                    stopService(notificationServiceIntent)
                 }
                 return true
             }

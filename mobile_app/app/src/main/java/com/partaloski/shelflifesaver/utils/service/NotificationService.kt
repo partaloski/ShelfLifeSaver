@@ -1,4 +1,4 @@
-package com.partaloski.shelflifesaver.utils.receiver
+package com.partaloski.shelflifesaver.utils.service
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -14,6 +14,8 @@ import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFI
 import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_SERVICE_CHANNEL_NAME
 import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_SERVICE_ID
 import com.partaloski.shelflifesaver.utils.containers.NotificationConstants.Companion.SERVICE_STARTED_TITLE
+import com.partaloski.shelflifesaver.utils.receiver.ExpiryNotificationBroadcastReceiver
+import com.partaloski.shelflifesaver.utils.receiver.WishlistNotificationBroadcastReceiver
 
 
 class NotificationService() : Service() {
@@ -22,15 +24,16 @@ class NotificationService() : Service() {
     }
 
     override fun onCreate() {
+        println("SLS -- NotificationService -- onCreate")
+
         val channel = NotificationChannel(
             NOTIFICATION_SERVICE_CHANNEL_ID,
             NOTIFICATION_SERVICE_CHANNEL_NAME,
             NotificationManager.IMPORTANCE_DEFAULT
         )
 
-        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(
-            channel
-        )
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .createNotificationChannel(channel)
 
         val notification: Notification = NotificationCompat.Builder(this, NOTIFICATION_SERVICE_CHANNEL_ID)
             .setSmallIcon(R.drawable.sls_icon)
@@ -42,17 +45,29 @@ class NotificationService() : Service() {
     }
 
     override fun onDestroy() {
-        unregisterReceiver(br_Expiry_notificationService)
-        br_Expiry_notificationService = null
+        println("SLS -- NotificationService -- OnDestroy")
+
+        unregisterReceiver(expiryNotificationBroadcastReceiver)
+        unregisterReceiver(wishlistNotificationBroadcastReceiver)
+
+        expiryNotificationBroadcastReceiver = null
+        wishlistNotificationBroadcastReceiver = null
     }
 
     private fun registerScreenOffReceiver() {
-        br_Expiry_notificationService = ExpiryNotificationService()
+        println("SLS -- NotificationService -- RegisterScreenOffReceiver")
+
+        expiryNotificationBroadcastReceiver = ExpiryNotificationBroadcastReceiver()
+        wishlistNotificationBroadcastReceiver = WishlistNotificationBroadcastReceiver()
+
         val filter = IntentFilter(Intent.ACTION_SCREEN_OFF)
-        registerReceiver(br_Expiry_notificationService, filter)
+
+        registerReceiver(expiryNotificationBroadcastReceiver, filter)
+        registerReceiver(wishlistNotificationBroadcastReceiver, filter)
     }
 
     companion object {
-        private var br_Expiry_notificationService: ExpiryNotificationService? = null
+        private var expiryNotificationBroadcastReceiver: ExpiryNotificationBroadcastReceiver? = null
+        private var wishlistNotificationBroadcastReceiver: WishlistNotificationBroadcastReceiver? = null
     }
 }

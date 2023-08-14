@@ -15,9 +15,9 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-class WishlistNotificationService : BroadcastReceiver() {
+class WishlistNotificationBroadcastReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) = try {
-        val notificationManager = NotificationHelper.createNotificationManager(context!!);
+        val notificationManager = NotificationHelper.createWishlistNotificationManager(context!!);
 
         val isLoggedIn = AuthorizationContext.getIsLoggedIn()
 
@@ -38,7 +38,7 @@ class WishlistNotificationService : BroadcastReceiver() {
 
                         if (newWishlistItems != 0) {
                             notificationManager.notify(
-                                Constants.NOTIFICATION_WISHLIST_ID,
+                                Constants.NOTIFICATION_SERVICE_WISHLIST_ID,
                                 NotificationHelper.createNotification(
                                     context,
                                     String.format(

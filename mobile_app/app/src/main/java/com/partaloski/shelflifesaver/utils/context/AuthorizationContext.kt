@@ -95,6 +95,12 @@ class AuthorizationContext {
             return true
         }
 
+        private fun hasSelectedRememberMe(): Boolean{
+            val context = ApplicationContext.context!!
+
+            return context.fileList().any { l -> l.toString().equals(Constants.AUTH_FILE_NAME) }
+        }
+
 
         //Private Methods
 
