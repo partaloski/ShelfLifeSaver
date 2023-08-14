@@ -8,5 +8,6 @@ data class ProductExpiryModel(
     val id: UUID,
     val product: ProductModel,
     val user: UserModel,
-    val expiryDate: MutableList<Int>
+    val expiryDate: MutableList<Int>,
+    val createdAt: Long
 )

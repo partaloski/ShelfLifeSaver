@@ -8,6 +8,7 @@ class LabelConstants {
         const val MANUFACTURER_PART = "Manufacturer: ";
         const val BARCODE_PART = "Bar-Code: ";
         const val PRODUCT_PART = "Scanned product: ";
+        const val LOADING = "Loading..."
 
         //Manufacturers
         const val NO_MANUFACTURERS = "There are currently no manufacturers. Please consider adding some!"

@@ -18,7 +18,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ExpiryDateTracker">
         <activity
-            android:name="com.partaloski.shelflifesaver.fragments.MainActivity"
+            android:name="com.partaloski.shelflifesaver.views.fragments.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.ShelfLifeSaver.NoActionBar">
@@ -28,9 +28,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <receiver android:name=".receiver.ExpiryNotificationService"/>
-        <receiver android:name=".receiver.WishlistNotificationService"/>
-        <service android:enabled="true" android:name=".receiver.NotificationService"/>
+        <receiver android:name="com.partaloski.shelflifesaver.utils.receiver.ExpiryNotificationService"/>
+        <receiver android:name="com.partaloski.shelflifesaver.utils.receiver.WishlistNotificationService"/>
+        <service android:enabled="true" android:name="com.partaloski.shelflifesaver.utils.receiver.NotificationService"/>
     </application>
 
 </manifest>

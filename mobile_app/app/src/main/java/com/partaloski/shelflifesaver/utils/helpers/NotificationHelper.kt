@@ -6,7 +6,7 @@ import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.partaloski.shelflifesaver.R
-import com.partaloski.shelflifesaver.fragments.MainActivity
+import com.partaloski.shelflifesaver.views.fragments.MainActivity
 import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_CHANNEL_ID
 import com.partaloski.shelflifesaver.utils.containers.Constants.Companion.NOTIFICATION_CHANNEL_NAME
 
