@@ -1,5 +1,5 @@
 # ShelfLifeSaver
-The project is implemented as a part of the user's diploma thesis. ShelfLifeSaver is an AWS-Hosted Back-End backed with Lambda Functions, paired with an Android Mobile Application. The whole process of deploying changes to AWS Cloud Infrastructure is automated using GitHub Actions. 
+The project is implemented as a part of the user's diploma thesis. ShelfLifeSaver is an AWS-Hosted Back-End backed with Lambda Functions, paired with an Android Mobile Application. The whole process of deploying changes to AWS Cloud Infrastructure is automated using GitHub Actions in combination with AWS CloudFormation Templates. 
 
 ## GitHub Actions Status:
 - [![AWS Initialization Stack](https://github.com/partaloski/ShelfLifeSaver/actions/workflows/api-auth-cloudformation-migration.yml/badge.svg?event=push)](https://github.com/partaloski/ShelfLifeSaver/actions/workflows/api-auth-cloudformation-migration.yml)
