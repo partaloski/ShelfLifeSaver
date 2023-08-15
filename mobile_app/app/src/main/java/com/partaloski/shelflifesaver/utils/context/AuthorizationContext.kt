@@ -50,8 +50,15 @@ class AuthorizationContext {
             val fileData = getFileValue()
 
             if(!isNull(fileData)){
-                val tokens = gson.fromJson(fileData, AuthorizationResponse::class.java)
-                logIn(tokens)
+                try{
+                    val tokens = gson.fromJson(fileData, AuthorizationResponse::class.java)
+                    logIn(tokens)
+                }
+                catch(e: Exception){
+                    e.printStackTrace()
+                    logOut()
+                    return false
+                }
             }
 
             if (isNull(accessToken) || isNull(refreshToken)) {
