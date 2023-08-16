@@ -9,7 +9,9 @@ public class ExceptionStringsConstants {
 
     // NotValid
     public static final String NOT_VALID_FAMILY_NAME = "The family name \"%s\" is not valid.";
-    public static final String NOT_VALID_FAMILY_NAME_TAKEN =
+
+    // AlreadyExists
+    public static final String ALREADY_EXISTS_FAMILY_NAME_TAKEN =
             "The family name \"%s\" is already taken.";
 
     // NotFound

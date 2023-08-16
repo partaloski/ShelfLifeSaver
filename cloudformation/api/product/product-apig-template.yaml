@@ -433,19 +433,6 @@ Resources:
                 httpMethod: "POST"
                 contentHandling: "CONVERT_TO_TEXT"
                 type: "aws_proxy"
-            delete:
-              description: Remove Product from Wishlist for User and Family
-              produces:
-                - "application/json"
-              security:
-                - products-api-authorizer: [ ]
-              x-amazon-apigateway-integration:
-                uri:
-                  Fn::Sub: arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${ProductsFunction.Alias}/invocations
-                passthroughBehavior: "when_no_templates"
-                httpMethod: "POST"
-                contentHandling: "CONVERT_TO_TEXT"
-                type: "aws_proxy"
             options:
               description: API Options for Products/Wishlist
               responses:

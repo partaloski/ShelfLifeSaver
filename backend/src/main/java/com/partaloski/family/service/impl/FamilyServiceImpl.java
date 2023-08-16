@@ -8,6 +8,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.partaloski.common.domain.Family;
 import com.partaloski.common.domain.User;
+import com.partaloski.common.exception.AlreadyExistsException;
 import com.partaloski.common.exception.NotFoundException;
 import com.partaloski.common.exception.NotValidException;
 import com.partaloski.common.service.JwtService;
@@ -41,7 +42,7 @@ public class FamilyServiceImpl implements FamilyService {
     @Override
     @Transactional
     public FamilyModel createFamily(FamilyRequestModel familyRequestModel, String token)
-            throws NotValidException, NotFoundException, JsonProcessingException {
+            throws NotValidException, NotFoundException, JsonProcessingException, AlreadyExistsException {
         FamilyValidator.validateFamily(familyRequestModel);
 
         var family = Family.createFamily(familyRequestModel);

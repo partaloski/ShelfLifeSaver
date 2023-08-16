@@ -4,6 +4,7 @@ import static com.partaloski.manufacturer.utils.constants.ExceptionConstants.NOT
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.partaloski.common.domain.Manufacturer;
+import com.partaloski.common.exception.AlreadyExistsException;
 import com.partaloski.common.exception.NotFoundException;
 import com.partaloski.common.exception.NotValidException;
 import com.partaloski.manufacturer.model.ManufacturerModel;
@@ -42,7 +43,7 @@ public class ManufacturerServiceImpl implements ManufacturerService {
 
     @Override
     public ManufacturerModel addManufacturer(String token, ManufacturerRequestModel manufacturerRequestModel)
-            throws NotValidException, NotFoundException, JsonProcessingException {
+            throws NotValidException, NotFoundException, JsonProcessingException, AlreadyExistsException {
         ManufacturerValidator.validateManufacturer(manufacturerRequestModel);
 
         var user = userService.findUserByToken(token);

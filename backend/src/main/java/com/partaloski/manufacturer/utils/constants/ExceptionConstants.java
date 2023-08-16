@@ -11,7 +11,9 @@ public class ExceptionConstants {
     // NotValid
     public static final String NOT_VALID_MANUFACTURER_NAME =
             "The name you provided \"%s\" is not valid.";
-    public static final String NOT_VALID_MANUFACTURER_NAME_TAKEN =
+
+    // AlreadyExists
+    public static final String ALREADY_EXISTS_MANUFACTURER_NAME_TAKEN =
             "The name you provided \"%s\" is already taken.";
 
     // NotFound

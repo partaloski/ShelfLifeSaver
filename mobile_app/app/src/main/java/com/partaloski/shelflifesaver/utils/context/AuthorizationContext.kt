@@ -116,6 +116,7 @@ class AuthorizationContext {
             refreshToken = response.refreshToken
 
             if(rememberUser){
+                removeTokenFile()
                 writeUserDetailsToFile(gson.toJson(response))
             }
         }
