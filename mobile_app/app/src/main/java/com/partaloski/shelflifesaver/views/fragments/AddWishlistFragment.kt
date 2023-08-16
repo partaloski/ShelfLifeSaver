@@ -9,10 +9,12 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.navigation.fragment.findNavController
 import com.partaloski.shelflifesaver.R
 import com.partaloski.shelflifesaver.repository.database.AppDatabase
 import com.partaloski.shelflifesaver.models.transferObjects.AddTransfer
+import com.partaloski.shelflifesaver.utils.containers.ToastConstants
 import com.partaloski.shelflifesaver.utils.helpers.DownloadImageTask
 
 class AddWishlistFragment : Fragment() {
@@ -45,12 +47,20 @@ class AddWishlistFragment : Fragment() {
 
         barcode.text = AddTransfer.scannedCode
         buttonConfirm.setOnClickListener {
-            AddExpiryFragment.contextOf = requireContext()
-            AppDatabase.addWishlistItem(
-                barcode.text.toString(),
-                quantity.text.toString().toInt(),
-                this
-            )
+            if (quantity.text.isNullOrEmpty() || quantity.text.toString().toInt() <= 0) {
+                Toast.makeText(
+                    this.requireContext(),
+                    ToastConstants.WISHLIST_ITEM_ADD_QUANTITY_FAILED,
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {
+                AddExpiryFragment.contextOf = requireContext()
+                AppDatabase.addWishlistItem(
+                    barcode.text.toString(),
+                    quantity.text.toString().toInt(),
+                    this
+                )
+            }
         }
     }
 

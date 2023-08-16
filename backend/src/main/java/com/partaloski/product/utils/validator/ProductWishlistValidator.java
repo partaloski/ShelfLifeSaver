@@ -15,7 +15,7 @@ public class ProductWishlistValidator {
 
     private static void validateProductItemWishlistQuantity(Integer quantity)
             throws NotValidException {
-        if (isNull(quantity) || quantity < 0) {
+        if (isNull(quantity) || quantity <= 0) {
             throw new NotValidException(NOT_VALID_PRODUCT_WISHLIST_QUANTITY);
         }
     }

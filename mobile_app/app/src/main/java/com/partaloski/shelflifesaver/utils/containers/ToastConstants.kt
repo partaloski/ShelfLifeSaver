@@ -44,6 +44,7 @@ class ToastConstants {
         const val WISHLIST_FETCH_FAILED = "Failed to load product wishlist! %s";
         const val WISHLIST_ITEM_ADD_SUCCESS = "Product added to wishlist successfully!";
         const val WISHLIST_ITEM_ADD_FAILED = "Product failed to be added to wishlist! %s";
+        const val WISHLIST_ITEM_ADD_QUANTITY_FAILED = "Please make sure that the quantity is not 0 and a positive number!";
         const val WISHLIST_ITEM_DELETE_SUCCESS = "Deleted Wishlist item successfully!";
         const val WISHLIST_ITEM_DELETE_FAILED = "Deletion of wishlist item failed! %s";
 
