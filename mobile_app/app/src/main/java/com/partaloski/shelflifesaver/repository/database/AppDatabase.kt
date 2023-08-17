@@ -660,6 +660,11 @@ class AppDatabase {
                                 ),
                                 Toast.LENGTH_LONG
                             )
+
+                            println(response.code())
+                            println(response.message())
+                            println(response.body())
+                            println(Gson().toJson(response.errorBody()))
                         }
                         isLoading = false
                     }

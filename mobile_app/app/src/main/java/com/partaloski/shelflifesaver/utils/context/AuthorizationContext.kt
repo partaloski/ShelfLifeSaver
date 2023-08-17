@@ -1,6 +1,8 @@
 package com.partaloski.shelflifesaver.utils.context
 
 import android.content.Context
+import android.os.Handler
+import androidx.navigation.fragment.findNavController
 import com.partaloski.shelflifesaver.repository.api.client.UserApiClient
 import com.partaloski.shelflifesaver.models.exception.NotAuthenticatedException
 import com.partaloski.shelflifesaver.models.user.auth.AuthorizationResponse
@@ -8,6 +10,10 @@ import com.partaloski.shelflifesaver.models.user.auth.TokenRefreshRequestModel
 import com.partaloski.shelflifesaver.utils.containers.Constants
 import com.partaloski.shelflifesaver.utils.helpers.JWTParser
 import com.google.gson.Gson
+import com.partaloski.shelflifesaver.R
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import java.io.*
 import java.util.*
 import java.util.Objects.isNull
@@ -18,6 +24,7 @@ class AuthorizationContext {
         private var accessToken: String? = null
         private var refreshToken: String? = null
         private var rememberUser: Boolean = false
+        private var isLoading: Boolean = false
 
         private val gson: Gson = Gson()
 
@@ -89,17 +96,57 @@ class AuthorizationContext {
         fun refreshToken(): Boolean {
             val userApi = UserApiClient.getInstance(false)
             val refreshTokenModel = TokenRefreshRequestModel(refreshToken!!)
-            val refreshTokenRequest = userApi.refreshToken(refreshTokenModel).execute()
+            val refreshTokenRequest = userApi.refreshToken(refreshTokenModel).enqueue(object:
+                Callback<AuthorizationResponse>
+            {
+                override fun onResponse(
+                    call: Call<AuthorizationResponse>,
+                    response: Response<AuthorizationResponse>
+                ) {
+                    if(response.isSuccessful){
+                        setTokensFromRefresh(response.body()!!)
+                    }
+                    else{
+                        setTokensFromRefresh(null)
+                    }
+                }
 
-            if (!refreshTokenRequest.isSuccessful) {
-                return logOut()
+                override fun onFailure(call: Call<AuthorizationResponse>, t: Throwable) {
+                    setTokensFromRefresh(null)
+                }
+            })
+
+            return checkIfTokensRefreshed()
+        }
+
+        private fun setTokensFromRefresh(authorizationResponse: AuthorizationResponse?) {
+            if(isNull(authorizationResponse)){
+                accessToken = null;
+                refreshToken = null;
+
+                if(hasSelectedRememberMe()){
+                    removeTokenFile()
+                }
+            }
+            else{
+                accessToken = authorizationResponse!!.accessToken
+                refreshToken = authorizationResponse!!.refreshToken
+
+                if(hasSelectedRememberMe()){
+                    removeTokenFile()
+
+                    writeUserDetailsToFile(gson.toJson(authorizationResponse))
+                }
             }
 
-            val responseBody = refreshTokenRequest.body()!!
+            isLoading = false
+        }
 
-            updateTokens(responseBody)
-
-            return true
+        private fun checkIfTokensRefreshed(): Boolean{
+            if(isLoading){
+                return checkIfTokensRefreshed()
+            }
+            return !isNull(accessToken) && !isNull(refreshToken)
         }
 
         private fun hasSelectedRememberMe(): Boolean{

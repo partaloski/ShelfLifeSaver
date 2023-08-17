@@ -43,11 +43,11 @@ import java.util.UUID;
     @NamedQuery(
             name = "ProductWishlistItem.getAllWishlistItemsForUserWithFamily",
             query =
-                    "select pw from ProductWishlistItem pw left join User u on u.family.id = pw.user.family.id where (pw.user.id = :user or pw.user.id = u.id)"),
+                    "select pw from ProductWishlistItem pw join User cu on cu.id = :user join User u on u.family.id = pw.user.family.id where (pw.user.id = :user or pw.user.family = cu.family)"),
     @NamedQuery(
             name = "ProductWishlistItem.getAllWishlistItemsForUserWithFamilyByStatus",
             query =
-                    "select pw from ProductWishlistItem pw left join User u on u.family.id = pw.user.family.id where pw.status = :status and (pw.user.id = :user or pw.user.id = u.id)")
+                    "select pw from ProductWishlistItem pw join User cu on cu.id = :user join User u on u.family.id = pw.user.family.id where pw.status = :status and (pw.user.id = :user or pw.user.family = cu.family)")
 })
 public class ProductWishlistItem extends PanacheEntityBase {
     @Id UUID id;

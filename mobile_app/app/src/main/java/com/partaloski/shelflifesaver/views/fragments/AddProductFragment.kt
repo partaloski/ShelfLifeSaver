@@ -13,6 +13,7 @@ import com.partaloski.shelflifesaver.repository.database.AppDatabase
 import com.partaloski.shelflifesaver.models.transferObjects.AddTransfer
 import com.partaloski.shelflifesaver.utils.containers.ToastConstants.Companion.PRODUCTS_ADD_PLEASE_SELECT_MANUFACTURER
 import com.google.android.material.textfield.TextInputLayout
+import com.partaloski.shelflifesaver.models.manufacturer.ManufacturerModel
 import java.util.*
 
 class AddProductFragment : Fragment() {
@@ -38,25 +39,13 @@ class AddProductFragment : Fragment() {
         contextOf = requireContext()
         barcodeTextView.text = AddTransfer.scannedCode
 
-        val manufacturers = AppDatabase.getManufacturersByCreated();
+        manufacturerAutoComplete.isEnabled = false
 
-        val adapter = ArrayAdapter(
-            requireContext(),
-            R.layout.fragment_add_product_manufacturer_item,
-            manufacturers.map { p -> p.name })
-        val textField =
-            requireView().findViewById<TextInputLayout>(R.id.et_add_ProductManufacturerLabel)
-        (textField.editText as? AutoCompleteTextView)?.setAdapter(adapter)
+        AppDatabase.fetchManufacturers(this::setManufacturersCallback)
 
         addManufacturerButton.setOnClickListener {
             findNavController().navigate(R.id.action_addProductFragment_to_addManufacturerFragment)
         }
-
-        manufacturerAutoComplete.onItemClickListener =
-            AdapterView.OnItemClickListener { _, _, position, _ ->
-                itemSelected = manufacturers.get(position).id;
-                itemWasSelected = true
-            }
 
         confirmButton.setOnClickListener {
             if (itemWasSelected && nameEditText.text.toString().isNotEmpty()) {
@@ -76,6 +65,24 @@ class AddProductFragment : Fragment() {
             }
         }
 
+    }
+
+    private fun setManufacturersCallback(manufacturers: List<ManufacturerModel>): Unit{
+        val adapter = ArrayAdapter(
+            requireContext(),
+            R.layout.fragment_add_product_manufacturer_item,
+            manufacturers.map { p -> p.name })
+        val textField =
+            requireView().findViewById<TextInputLayout>(R.id.et_add_ProductManufacturerLabel)
+        (textField.editText as? AutoCompleteTextView)?.setAdapter(adapter)
+
+        manufacturerAutoComplete.onItemClickListener =
+            AdapterView.OnItemClickListener { _, _, position, _ ->
+                itemSelected = manufacturers.get(position).id;
+                itemWasSelected = true
+            }
+
+        manufacturerAutoComplete.isEnabled = true
     }
 
     companion object {
